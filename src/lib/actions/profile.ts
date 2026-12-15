@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/rbac";
+import { resolvePhotoUrl } from "@/lib/storage";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { logAudit } from "@/lib/audit";
@@ -33,6 +34,7 @@ export async function getMyProfile() {
           designation: true,
           department: true,
           managerId: true,
+          profilePhoto: true,
           address: true,
           bankName: true,
           bankAccountNo: true,
@@ -57,7 +59,20 @@ export async function getMyProfile() {
       },
     },
   });
-  return profile;
+  if (!profile) return null;
+
+  // Rewrite the raw stored path to a browser-loadable URL (blob URL in
+  // prod, the profile photo API route in dev/self-hosted).
+  const employeeId = profile.employee?.id;
+  return {
+    ...profile,
+    employee: profile.employee
+      ? {
+          ...profile.employee,
+          profilePhoto: resolvePhotoUrl(profile.employee.profilePhoto, employeeId!),
+        }
+      : null,
+  };
 }
 
 const profileSchema = z.object({

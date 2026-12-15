@@ -63,7 +63,24 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         );
         if (!valid) return null;
 
-        let companyId = user.employee?.companyId;
+        // Fall back to matching by email if the User→Employee link is missing
+        // (e.g. seed ran out of order). This keeps managers/employees who ARE
+        // in the Employee table from being treated as profile-less.
+        let employee = user.employee;
+        if (!employee) {
+          employee = await prisma.employee.findFirst({
+            where: { email: user.email, isActive: true },
+            select: { id: true, companyId: true },
+          });
+          if (employee) {
+            await prisma.employee.update({
+              where: { id: employee.id },
+              data: { userId: user.id },
+            }).catch(() => {});
+          }
+        }
+
+        let companyId = employee?.companyId;
         if (!companyId && (user.role === UserRole.ADMIN || user.role === UserRole.MANAGER)) {
           const company = await prisma.company.findFirst({ select: { id: true } });
           companyId = company?.id;
@@ -74,7 +91,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           email: user.email,
           name: user.name,
           role: user.role,
-          employeeId: user.employee?.id,
+          employeeId: employee?.id,
           companyId,
         };
       },

@@ -9,11 +9,6 @@ export default async function ChangePasswordPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Change Password"
-        description="Keep your account secure by updating your password regularly"
-        icon={KeyRound}
-      />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">

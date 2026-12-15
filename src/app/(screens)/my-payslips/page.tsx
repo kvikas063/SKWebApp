@@ -6,6 +6,7 @@ import { formatINR, formatINRCompact } from "@/lib/money";
 import { getMonthName } from "@/lib/utils";
 import { Banknote, Wallet, TrendingUp, Receipt } from "lucide-react";
 import { PayslipList } from "./payslip-list";
+import { YoYTrendChart } from "@/components/payslip/yoy-trend-chart";
 
 export default async function MyPayslipsPage() {
   const user = await requireAuth();
@@ -76,6 +77,7 @@ export default async function MyPayslipsPage() {
       </div>
 
       <PayslipList slips={plain} />
+      <YoYTrendChart slips={plain} />
     </div>
   );
 }

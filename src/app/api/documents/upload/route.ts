@@ -22,9 +22,19 @@ const ALLOWED_DOCUMENT_TYPES = new Set([
   "OTHER",
 ]);
 
+// Documents that should expire (identity documents need renewal). Offer
+// letters and permanent records are kept with no expiry.
+const EXPIRING_TYPES = new Set(["ID_PROOF", "PAN"]);
+
 function getExtension(fileName: string) {
   const parts = fileName.split(".");
   return parts.length > 1 ? parts[parts.length - 1].toLowerCase() : "";
+}
+
+function parseExpiry(value: string | null): Date | null {
+  if (!value) return null;
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d;
 }
 
 export async function POST(req: NextRequest) {
@@ -36,6 +46,7 @@ export async function POST(req: NextRequest) {
   const formData = await req.formData();
   const file = formData.get("file") as File | null;
   const type = (formData.get("type") as string) || "OTHER";
+  const expiresAtRaw = (formData.get("expiresAt") as string) || null;
 
   if (!file) {
     return NextResponse.json({ error: "File is required" }, { status: 400 });
@@ -62,6 +73,10 @@ export async function POST(req: NextRequest) {
 
   const docType = type as DocumentType;
 
+  // Only certain document types are allowed to carry an expiry. If the caller
+  // passes an expiry for a non-expiring type, ignore it rather than rejecting.
+  const expiresAt = EXPIRING_TYPES.has(docType) ? parseExpiry(expiresAtRaw) : null;
+
   try {
     const stored = await saveFile(file, "documents");
 
@@ -73,6 +88,8 @@ export async function POST(req: NextRequest) {
         filePath: stored.url,
         mimeType: file.type || null,
         fileSize: file.size || null,
+        expiresAt: expiresAt ?? undefined,
+        uploadedBy: session.user.id,
       },
     });
 

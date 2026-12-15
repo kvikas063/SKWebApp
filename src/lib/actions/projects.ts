@@ -19,14 +19,23 @@ const ProjectSchema = z.object({
   managerId: z.string().optional(),
 });
 
-export async function getProjects(filters?: { status?: string }): Promise<ProjectSummaryRow[]> {
+export async function getProjects(filters?: { status?: string; mine?: boolean }): Promise<ProjectSummaryRow[]> {
+  const user = await requireAuth();
   const company = await prisma.company.findFirst();
   if (!company) return [];
+  const where: {
+    companyId: string;
+    status?: ProjectStatus;
+    managerId?: string;
+  } = {
+    companyId: company.id,
+    ...(filters?.status ? { status: filters.status as ProjectStatus } : {}),
+  };
+  if (filters?.mine && user.employeeId) {
+    where.managerId = user.employeeId;
+  }
   const projects = await prisma.project.findMany({
-    where: {
-      companyId: company.id,
-      ...(filters?.status ? { status: filters.status as ProjectStatus } : {}),
-    },
+    where,
     include: {
       manager: { select: { id: true, firstName: true, lastName: true, employeeCode: true, designation: true } },
       _count: { select: { tasks: true, teamMembers: true, milestones: true } },

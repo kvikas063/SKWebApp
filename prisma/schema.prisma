@@ -474,10 +474,13 @@ model EmployeeDocument {
   mimeType    String?
   fileSize    Int?
   uploadedAt  DateTime     @default(now())
+  expiresAt   DateTime?    // null = no expiry (e.g. offer letter, permanent records)
+  uploadedBy  String?      // userId of the uploader; null for seeded/system docs
 
   employee    Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 
   @@index([employeeId])
+  @@index([expiresAt])
 }
 
 // ─── Audit ────────────────────────────────────────────────────────────────────

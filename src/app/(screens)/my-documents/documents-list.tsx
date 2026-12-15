@@ -5,10 +5,27 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import type { EmployeeDocument } from "@prisma/client";
-import { FileText, Download, Trash2, Eye } from "lucide-react";
-import { formatDate, formatDateTime } from "@/lib/utils";
+import { FileText, Download, Trash2, Eye, CalendarClock } from "lucide-react";
+import { formatDate } from "@/lib/utils";
 import { Pagination } from "@/components/ui/pagination";
 import { DocumentPreviewDialog } from "@/components/documents/document-preview-dialog";
+
+/** Returns a human-friendly expiry label, or null when there is no expiry. */
+function expiryLabel(expiresAt: Date | null): { text: string; urgent: boolean } | null {
+  if (!expiresAt) return null;
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  const target = new Date(expiresAt);
+  target.setHours(0, 0, 0, 0);
+  const diffMs = target.getTime() - now.getTime();
+  const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
+  if (diffDays < 0) {
+    return { text: `Expired ${Math.abs(diffDays)}d ago`, urgent: true };
+  }
+  if (diffDays === 0) return { text: "Expires today", urgent: true };
+  if (diffDays <= 30) return { text: `Expires in ${diffDays}d`, urgent: true };
+  return { text: `Expires ${formatDate(expiresAt)}`, urgent: false };
+}
 
 export function DocumentsList({
   documents,
@@ -124,9 +141,15 @@ export function DocumentsList({
                       {doc.type.replace("_", " ")} · {formatDate(doc.uploadedAt)}
                       {doc.fileSize ? ` · ${(doc.fileSize / 1024).toFixed(1)} KB` : ""}
                     </p>
-                    <p className="text-xs text-muted-foreground">
-                      Uploaded on {formatDateTime(doc.uploadedAt)}
-                    </p>
+                    {(() => {
+                      const ex = expiryLabel(doc.expiresAt);
+                      return ex ? (
+                        <p className={`text-[11px] font-medium ${ex.urgent ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground"}`}>
+                          <CalendarClock className="mr-1 inline h-3 w-3" />
+                          {ex.text}
+                        </p>
+                      ) : null;
+                    })()}
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">

@@ -7,6 +7,9 @@ import { formatINR } from "@/lib/money";
 import { getMonthName } from "@/lib/utils";
 import { PayslipPreviewDialog } from "../payroll/[id]/payslip-preview-dialog";
 import { DownloadPayslipButton } from "@/components/payslip/download-payslip-button";
+import { CumulativeDownloadButton } from "@/components/payslip/cumulative-download-button";
+import { PayslipCompareButton } from "@/components/payslip/payslip-compare-button";
+import { TaxSummaryButton } from "@/components/payslip/tax-summary-button";
 import { Calendar, Banknote, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -57,6 +60,11 @@ export function PayslipList({ slips }: { slips: Slip[] }) {
 
   return (
     <>
+      <div className="flex justify-end gap-2">
+        <PayslipCompareButton slips={slips} />
+        <TaxSummaryButton />
+        <CumulativeDownloadButton slips={slips} />
+      </div>
       <div className="grid gap-3">
         {paged.map((slip) => (
           <Card key={slip.id} className="transition-all hover:border-indigo-200 hover:shadow-md dark:hover:border-indigo-900">

@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/rbac";
+import { requireAdmin, requireAuth } from "@/lib/rbac";
 import { logAudit } from "@/lib/audit";
 import { computePayroll } from "@/lib/services/payroll-engine";
 import { getAttendanceSummary } from "@/lib/actions/attendance";
@@ -380,11 +380,111 @@ export async function deletePayRun(id: string) {
 }
 
 export async function getMyPaySlips() {
-  const user = await requireAdmin();
+  const user = await requireAuth();
   if (!user.employeeId) return [];
   return prisma.paySlip.findMany({
     where: { employeeId: user.employeeId },
     include: { payRun: { select: { year: true, month: true, status: true } } },
     orderBy: { payRun: { year: "desc" } },
   });
+}
+
+/**
+ * Finalized payslips for the current employee within an inclusive
+ * year/month range, ordered oldest → newest. Used by the cumulative
+ * download (multi-month PDF) and the tax summary.
+ *
+ * A range is expressed as (fromYear, fromMonth) → (toYear, toMonth); the
+ * comparison is done in JS rather than SQL because the composite key is
+ * (year, month) rather than a single date column.
+ */
+export async function getMyPaySlipsInRange(
+  fromYear: number,
+  fromMonth: number,
+  toYear: number,
+  toMonth: number
+) {
+  const user = await requireAuth();
+  if (!user.employeeId) return [];
+
+  const from = fromYear * 12 + fromMonth;
+  const to = toYear * 12 + toMonth;
+
+  const slips = await prisma.paySlip.findMany({
+    where: { employeeId: user.employeeId },
+    include: {
+      payRun: { select: { id: true, year: true, month: true, status: true } },
+    },
+    orderBy: [{ payRun: { year: "asc" } }, { payRun: { month: "asc" } }],
+  });
+
+  return slips
+    .filter((s) => s.payRun.status === "FINALIZED")
+    .filter((s) => {
+      const key = s.payRun.year * 12 + s.payRun.month;
+      return key >= from && key <= to;
+    });
+}
+
+/**
+ * Year-to-date tax summary for the current employee: aggregates all
+ * finalized payslips for the given year into earnings, deductions, and
+ * statutory (PF, ESI, PT, TDS) totals, plus a per-month breakdown.
+ * Form 16-like.
+ */
+export async function getMyTaxSummary(year: number) {
+  const user = await requireAuth();
+  if (!user.employeeId) return null;
+
+  const slips = await prisma.paySlip.findMany({
+    where: { employeeId: user.employeeId },
+    include: { payRun: { select: { year: true, month: true, status: true } } },
+    orderBy: { payRun: { month: "asc" } },
+  });
+
+  const yearSlips = slips.filter(
+    (s) => s.payRun.status === "FINALIZED" && s.payRun.year === year
+  );
+
+  const months = yearSlips.map((s) => {
+    const stat = s.statutoryJson as {
+      pfEmployeePaise?: number;
+      esiEmployeePaise?: number;
+      ptPaise?: number;
+      tdsPaise?: number;
+    } | null;
+    return {
+      month: s.payRun.month,
+      grossPaise: s.grossPaise,
+      deductionsPaise: s.totalDeductionsPaise,
+      netPaise: s.netPaise,
+      pfEmployeePaise: stat?.pfEmployeePaise ?? 0,
+      esiEmployeePaise: stat?.esiEmployeePaise ?? 0,
+      ptPaise: stat?.ptPaise ?? 0,
+      tdsPaise: stat?.tdsPaise ?? 0,
+    };
+  });
+
+  const totals = months.reduce(
+    (acc, m) => ({
+      grossPaise: acc.grossPaise + m.grossPaise,
+      deductionsPaise: acc.deductionsPaise + m.deductionsPaise,
+      netPaise: acc.netPaise + m.netPaise,
+      pfEmployeePaise: acc.pfEmployeePaise + m.pfEmployeePaise,
+      esiEmployeePaise: acc.esiEmployeePaise + m.esiEmployeePaise,
+      ptPaise: acc.ptPaise + m.ptPaise,
+      tdsPaise: acc.tdsPaise + m.tdsPaise,
+    }),
+    {
+      grossPaise: 0,
+      deductionsPaise: 0,
+      netPaise: 0,
+      pfEmployeePaise: 0,
+      esiEmployeePaise: 0,
+      ptPaise: 0,
+      tdsPaise: 0,
+    }
+  );
+
+  return { year, months, totals };
 }

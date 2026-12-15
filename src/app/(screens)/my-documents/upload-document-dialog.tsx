@@ -3,14 +3,15 @@
 import { useState, useRef } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Upload, FileText, X } from "lucide-react";
+import { Upload, FileText, X, ChevronDown } from "lucide-react";
 
 const DOCUMENT_TYPES = [
-  { value: "ID_PROOF", label: "ID Proof", sublabels: ["Aadhaar", "PAN", "Voter Card", "Passport"] },
-  { value: "PAN", label: "PAN Card", sublabels: [] },
-  { value: "BANK", label: "Bank Details", sublabels: ["Canceled Cheque", "Bank Statement"] },
-  { value: "OTHER", label: "Other", sublabels: [] },
+  { value: "ID_PROOF", label: "ID Proof", sublabels: ["Aadhaar", "PAN", "Voter Card", "Passport"], expires: true },
+  { value: "PAN", label: "PAN Card", sublabels: [], expires: true },
+  { value: "BANK", label: "Bank Details", sublabels: ["Canceled Cheque", "Bank Statement"], expires: false },
+  { value: "OTHER", label: "Other", sublabels: [], expires: false },
 ];
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
@@ -18,6 +19,7 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 export function UploadDocumentDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const [file, setFile] = useState<File | null>(null);
   const [type, setType] = useState<string>("OTHER");
+  const [expiresAt, setExpiresAt] = useState<string>("");
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -47,6 +49,7 @@ export function UploadDocumentDialog({ open, onOpenChange }: { open: boolean; on
       const formData = new FormData();
       formData.append("file", file);
       formData.append("type", type);
+      if (expiresAt) formData.append("expiresAt", expiresAt);
 
       const res = await fetch("/api/documents/upload", {
         method: "POST",
@@ -66,6 +69,7 @@ export function UploadDocumentDialog({ open, onOpenChange }: { open: boolean; on
       setUploading(false);
       setFile(null);
       setType("OTHER");
+      setExpiresAt("");
       if (inputRef.current) {
         inputRef.current.value = "";
       }
@@ -76,6 +80,7 @@ export function UploadDocumentDialog({ open, onOpenChange }: { open: boolean; on
     onOpenChange(false);
     setFile(null);
     setType("OTHER");
+    setExpiresAt("");
     setError(null);
     if (inputRef.current) {
       inputRef.current.value = "";
@@ -95,21 +100,45 @@ export function UploadDocumentDialog({ open, onOpenChange }: { open: boolean; on
         <div className="space-y-4">
           <div className="space-y-2">
             <Label>Document Type</Label>
-            <select
-              value={type}
-              onChange={(e) => setType(e.target.value)}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {DOCUMENT_TYPES.map((docType) => (
-                <option key={docType.value} value={docType.value}>
-                  {docType.label}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                value={type}
+                onChange={(e) => {
+                  setType(e.target.value);
+                  if (!DOCUMENT_TYPES.find((t) => t.value === e.target.value)?.expires) {
+                    setExpiresAt("");
+                  }
+                }}
+                className="flex h-10 w-full appearance-none rounded-md border border-input bg-background px-3 py-2 pr-10 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {DOCUMENT_TYPES.map((docType) => (
+                  <option key={docType.value} value={docType.value}>
+                    {docType.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            </div>
             {selectedType?.sublabels.length ? (
               <p className="text-xs text-muted-foreground">Examples: {selectedType.sublabels.join(", ")}</p>
             ) : null}
           </div>
+
+          {selectedType?.expires && (
+            <div className="space-y-2">
+              <Label htmlFor="expiresAt">Expiry Date (optional)</Label>
+              <Input
+                id="expiresAt"
+                type="date"
+                value={expiresAt}
+                onChange={(e) => setExpiresAt(e.target.value)}
+                min={new Date().toISOString().slice(0, 10)}
+              />
+              <p className="text-xs text-muted-foreground">
+                Set a renewal reminder date for identity documents.
+              </p>
+            </div>
+          )}
 
           <div className="space-y-2">
             <Label>File</Label>

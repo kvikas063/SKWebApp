@@ -2,6 +2,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import Image from "next/image";
 import { getMyProfile } from "@/lib/actions/profile";
 import { formatDate, formatDateTime } from "@/lib/utils";
 import {
@@ -95,11 +96,22 @@ export default async function ProfilePage() {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.25),transparent_60%)]" />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(0,0,0,0.15),transparent_60%)]" />
         <CardContent className="relative flex flex-col items-start gap-4 px-6 py-8 sm:flex-row sm:items-center sm:gap-6 sm:py-10">
-          <Avatar className="h-24 w-24 shrink-0 border-4 border-white/30 shadow-xl ring-2 ring-white/20">
+<Avatar className="h-24 w-24 shrink-0 border-4 border-white/30 shadow-xl ring-2 ring-white/20">
+          {emp?.profilePhoto ? (
+<Image
+               src={emp.profilePhoto}
+               alt={fullName}
+               width={96}
+               height={96}
+               className="h-full w-full object-cover"
+               unoptimized
+             />
+          ) : (
             <AvatarFallback className="bg-gradient-to-br from-white/20 to-white/5 text-3xl font-bold text-white backdrop-blur-sm">
               {getInitials(fullName)}
             </AvatarFallback>
-          </Avatar>
+          )}
+        </Avatar>
           <div className="min-w-0 flex-1 space-y-2">
             <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{fullName}</h2>
             <p className="flex items-center gap-1.5 text-sm text-white/85">

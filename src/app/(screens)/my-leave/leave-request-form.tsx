@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DateInput } from "@/components/ui/date-input";
 import { createLeaveRequest } from "@/lib/actions/leave";
 import { useRouter } from "next/navigation";
+import { ChevronDown } from "lucide-react";
 
 function todayISO() {
   return new Date().toISOString().slice(0, 10);
@@ -46,11 +47,13 @@ export function LeaveRequestForm({ employeeId }: { employeeId: string }) {
     const reason = ((form.get("reason") as string) || "").trim();
     if (endDate < startDate) {
       setError("End date cannot be earlier than start date.");
+      alert("End date cannot be earlier than start date.");
       setLoading(false);
       return;
     }
     if (reason.length < 3) {
       setError("Please provide a reason (at least 3 characters).");
+      alert("Please provide a reason (at least 3 characters).");
       setLoading(false);
       return;
     }
@@ -65,9 +68,12 @@ export function LeaveRequestForm({ employeeId }: { employeeId: string }) {
       (e.target as HTMLFormElement).reset();
       const endInput = formRef.current?.querySelector<HTMLInputElement>('input[name="endDate"]');
       if (endInput) endInput.min = todayISO();
+      alert("Leave request submitted successfully!");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed");
+      const msg = err instanceof Error ? err.message : "Failed";
+      setError(msg);
+      alert(`Failed to submit leave request: ${msg}`);
     }
     setLoading(false);
   }
@@ -79,18 +85,24 @@ export function LeaveRequestForm({ employeeId }: { employeeId: string }) {
         <form ref={formRef} onSubmit={handleSubmit} className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="leaveType">Leave Type</Label>
-            <select id="leaveType" name="leaveType" className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" required>
-              <option value="CASUAL">Casual</option>
-              <option value="EARNED">Earned</option>
-              <option value="SICK">Sick</option>
-            </select>
+            <div className="relative">
+              <select id="leaveType" name="leaveType" className="flex h-10 w-full appearance-none rounded-md border border-input bg-background px-3 py-2 pr-10 text-sm" required>
+                <option value="CASUAL">Casual</option>
+                <option value="EARNED">Earned</option>
+                <option value="SICK">Sick</option>
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            </div>
           </div>
           <div className="space-y-2">
             <Label htmlFor="dayType">Day Type</Label>
-            <select id="dayType" name="dayType" className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
-              <option value="FULL">Full Day</option>
-              <option value="HALF">Half Day</option>
-            </select>
+            <div className="relative">
+              <select id="dayType" name="dayType" className="flex h-10 w-full appearance-none rounded-md border border-input bg-background px-3 py-2 pr-10 text-sm">
+                <option value="FULL">Full Day</option>
+                <option value="HALF">Half Day</option>
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            </div>
           </div>
           <div className="space-y-2">
             <Label htmlFor="startDate">Start Date</Label>

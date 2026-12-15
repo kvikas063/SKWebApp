@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   LayoutDashboard,
   Users,
@@ -36,6 +36,7 @@ type PageLoadingHandlers = { start: () => void; done: () => void };
 const adminNav = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/projects", label: "Projects", icon: FolderKanban },
+  { href: "/projects?mine=true", label: "My Projects", icon: FolderKanban },
   { href: "/employees", label: "Employees", icon: Users },
   { href: "/org-chart", label: "Org Chart", icon: Network },
   { href: "/attendance", label: "Attendance", icon: Clock },
@@ -51,6 +52,7 @@ const adminNav = [
 const managerNav = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/projects", label: "Projects", icon: FolderKanban },
+  { href: "/projects?mine=true", label: "My Projects", icon: FolderKanban },
   { href: "/employees", label: "Employees", icon: Users },
   { href: "/org-chart", label: "Org Chart", icon: Network },
   { href: "/attendance", label: "Attendance", icon: Clock },
@@ -61,6 +63,7 @@ const managerNav = [
 
 const employeeNav = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/projects?mine=true", label: "My Projects", icon: FolderKanban },
   { href: "/org-chart", label: "Org Chart", icon: Network },
   { href: "/my-attendance", label: "My Attendance", icon: Clock },
   { href: "/my-leave", label: "My Leave", icon: CalendarDays },
@@ -88,6 +91,8 @@ function getInitials(name: string) {
 export function Sidebar({ userName, userRole, userEmail }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const isMine = searchParams.get("mine") === "true";
   const nav =
     userRole === "ADMIN"
       ? adminNav
@@ -195,7 +200,11 @@ export function Sidebar({ userName, userRole, userEmail }: SidebarProps) {
         </div>
         {nav.map((item) => {
           const Icon = item.icon;
-          const active = pathname === item.href || pathname.startsWith(item.href + "/");
+          const active = item.href === "/projects?mine=true"
+          ? pathname === "/projects" && isMine
+          : item.href === "/projects"
+            ? pathname === "/projects" && !isMine
+            : (pathname === item.href || pathname.startsWith(item.href + "/"));
           const isNavigating = navigatingTo === item.href;
           return (
             <button

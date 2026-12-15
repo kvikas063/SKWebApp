@@ -148,12 +148,61 @@ const leaveRequestSchema = z.object({
   reason: z.string().optional(),
 });
 
+/**
+ * Count chargeable leave days between `start` and `end` (inclusive),
+ * excluding Saturdays, Sundays, and any date in `holidayDates` (ISO
+ * yyyy-mm-dd). A HALF day request deducts 0.5 from the working-day count.
+ */
+function computeLeaveDays(
+  start: Date,
+  end: Date,
+  dayType: "FULL" | "HALF",
+  holidayDates: Set<string>
+): number {
+  let workingDays = 0;
+  const cursor = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+  const endCursor = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+  while (cursor <= endCursor) {
+    const day = cursor.getDay(); // 0=Sun, 6=Sat
+    const iso = cursor.toISOString().slice(0, 10);
+    if (day !== 0 && day !== 6 && !holidayDates.has(iso)) {
+      workingDays += 1;
+    }
+    cursor.setDate(cursor.getDate() + 1);
+  }
+  if (dayType === "HALF") {
+    return workingDays === 1 ? 0.5 : Math.max(workingDays - 0.5, 0.5);
+  }
+  return workingDays;
+}
+
 export async function createLeaveRequest(employeeId: string, data: z.infer<typeof leaveRequestSchema>) {
   const parsed = leaveRequestSchema.parse(data);
   const start = new Date(parsed.startDate);
   const end = new Date(parsed.endDate);
-  const diffDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-  const days = parsed.dayType === "HALF" ? 0.5 : diffDays;
+
+  // Look up the employee's company so holidays can be excluded.
+  const empForCompany = await prisma.employee.findUnique({
+    where: { id: employeeId },
+    select: { companyId: true },
+  });
+
+  // Fetch holidays in range for that company.
+  const holidayDates = new Set<string>();
+  if (empForCompany) {
+    const holidays = await prisma.holiday.findMany({
+      where: {
+        companyId: empForCompany.companyId,
+        date: { gte: start, lte: end },
+      },
+      select: { date: true },
+    });
+    for (const h of holidays) {
+      holidayDates.add(h.date.toISOString().slice(0, 10));
+    }
+  }
+
+  const days = computeLeaveDays(start, end, parsed.dayType, holidayDates);
 
   const request = await prisma.leaveRequest.create({
     data: {
@@ -326,7 +375,42 @@ export async function getMyLeaveRequestsPage(params: {
   ]);
 
   const settled = await settlePage({ data, paging, total, refetch: findPage });
-  return { data: settled.data, ...buildPageMeta({ ...paging, page: settled.page }, total) };
+
+  // Recompute days excluding weekends/holidays so existing rows (created
+  // before the working-day rule) display correctly.
+  const emp = await prisma.employee.findUnique({
+    where: { id: params.employeeId },
+    select: { companyId: true },
+  });
+  const holidayDates = new Set<string>();
+  if (emp && settled.data.length > 0) {
+    const minStart = settled.data.reduce(
+      (min, r) => (r.startDate < min ? r.startDate : min),
+      settled.data[0].startDate
+    );
+    const maxEnd = settled.data.reduce(
+      (max, r) => (r.endDate > max ? r.endDate : max),
+      settled.data[0].endDate
+    );
+    const holidays = await prisma.holiday.findMany({
+      where: { companyId: emp.companyId, date: { gte: minStart, lte: maxEnd } },
+      select: { date: true },
+    });
+    for (const h of holidays) {
+      holidayDates.add(h.date.toISOString().slice(0, 10));
+    }
+  }
+  const corrected = settled.data.map((r) => ({
+    ...r,
+    days: computeLeaveDays(
+      new Date(r.startDate),
+      new Date(r.endDate),
+      r.dayType as "FULL" | "HALF",
+      holidayDates
+    ),
+  }));
+
+  return { data: corrected, ...buildPageMeta({ ...paging, page: settled.page }, total) };
 }
 
 export async function reviewLeaveRequest(

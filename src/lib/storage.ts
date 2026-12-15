@@ -79,7 +79,7 @@ export async function saveFile(file: File, folder: string): Promise<StoredFile> 
 export async function getFile(filePath: string): Promise<FileMetadata> {
   if (isProd && filePath.startsWith("https://")) {
     try {
-      const result = await get(filePath, { access: "public" });
+      const result = await get(filePath, { access: "private" });
       if (!result || result.statusCode === 304) {
         throw new Error("File not found in blob storage");
       }
@@ -122,7 +122,9 @@ export async function deleteFile(filePath: string): Promise<void> {
 export async function fileToBuffer(filePath: string): Promise<ArrayBuffer> {
   if (isProd && filePath.startsWith("https://")) {
     try {
-      const result = await get(filePath, { access: "public" });
+      // Blobs are stored `private`, so we must request private access; the
+      // SDK signs the request with BLOB_READ_WRITE_TOKEN automatically.
+      const result = await get(filePath, { access: "private" });
       if (!result || result.statusCode === 304) {
         throw new Error("File not found in blob storage");
       }
@@ -137,4 +139,19 @@ export async function fileToBuffer(filePath: string): Promise<ArrayBuffer> {
   }
 
   return readFileSync(filePath).buffer;
+}
+
+/**
+ * Convert a stored path into a URL the browser can actually render.
+ *
+ * Blob URLs (Vercel prod) are stored with `access: "private"`, so they cannot
+ * be loaded directly by an `<img>` — they need an Authorization header. Disk
+ * paths (dev / self-hosted) are absolute filesystem paths that the browser
+ * certainly cannot load. Either way we route through the profile photo API
+ * endpoint, which streams the bytes via `fileToBuffer` (that helper already
+ * knows how to fetch from both backends).
+ */
+export function resolvePhotoUrl(storedPath: string | null, employeeId: string): string | null {
+  if (!storedPath) return null;
+  return `/api/profile/photo/${encodeURIComponent(employeeId)}`;
 }

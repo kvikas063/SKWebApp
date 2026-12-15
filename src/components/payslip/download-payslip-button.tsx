@@ -33,10 +33,10 @@ export function DownloadPayslipButton({ slipId }: { slipId: string }) {
   return (
     <Button
       size="sm"
-      variant="outline"
+      variant="default"
       onClick={handleDownload}
       disabled={downloading}
-      className="gap-1.5 border-indigo-200 text-indigo-700 hover:bg-indigo-50 hover:text-indigo-800 dark:border-indigo-900 dark:text-indigo-300 dark:hover:bg-indigo-950/30"
+      className="gap-1.5 bg-gradient-to-r from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-500/25 hover:shadow-lg hover:shadow-indigo-500/30 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50"
     >
       {downloading ? (
         <Loader2 className="h-3.5 w-3.5 animate-spin" />

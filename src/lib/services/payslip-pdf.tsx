@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { paiseToRupees } from "@/lib/money";
 import { getMonthName } from "@/lib/utils";
 
-type PaySlipForPdf = {
+export type PaySlipForPdf = {
   id: string;
   grossPaise: number;
   netPaise: number;
@@ -18,6 +18,7 @@ type PaySlipForPdf = {
   earningsJson: unknown;
   deductionsJson: unknown;
   statutoryJson: unknown;
+  payRun: { year: number; month: number; status: string };
   employee: {
     employeeCode: string;
     firstName: string;
@@ -31,6 +32,20 @@ type PaySlipForPdf = {
     bankAccountNo: string | null;
     bankIfsc: string | null;
   };
+};
+
+type EmployeeForPdf = {
+  employeeCode: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  designation: string | null;
+  department: string | null;
+  pan: string | null;
+  uan: string | null;
+  bankName: string | null;
+  bankAccountNo: string | null;
+  bankIfsc: string | null;
 };
 
 type Company = {
@@ -96,7 +111,7 @@ const s = StyleSheet.create({
 
   tr: { flexDirection: "row", paddingVertical: 4, paddingHorizontal: 8, borderBottomWidth: 0.5, borderBottomColor: "#e5e7eb", borderBottomStyle: "solid" },
   trAlt: { backgroundColor: "#f9fafb" },
-  trHead: { backgroundColor: "#e5e7eb", paddingVertical: 5 },
+  trHead: { backgroundColor: "#e5e7eb", paddingVertical: 5, flexDirection: "row" },
   thText: { fontSize: 8, fontWeight: 700, color: "#374151", textTransform: "uppercase", letterSpacing: 0.5 },
   tdText: { fontSize: 9, color: "#111827" },
   tdAmount: { fontSize: 9, color: "#111827", textAlign: "right" },
@@ -431,6 +446,184 @@ function empCell(label: string, value: string) {
   );
 }
 
+function CumulativePayslipDoc({
+  company,
+  employee,
+  slips,
+}: {
+  company: Company;
+  employee: EmployeeForPdf;
+  slips: PaySlipForPdf[];
+}) {
+  const companyAddr = [company.address, company.city, company.state, company.pincode]
+    .filter(Boolean)
+    .join(", ");
+  const fromSlip = slips[0];
+  const toSlip = slips[slips.length - 1];
+
+  const totals = slips.reduce(
+    (acc, slip) => {
+      const stat = slip.statutoryJson as {
+        pfEmployeePaise?: number;
+        esiEmployeePaise?: number;
+        ptPaise?: number;
+        tdsPaise?: number;
+      } | null;
+      return {
+        gross: acc.gross + slip.grossPaise,
+        deductions: acc.deductions + slip.totalDeductionsPaise,
+        net: acc.net + slip.netPaise,
+        tds: acc.tds + (stat?.tdsPaise ?? 0),
+        pf: acc.pf + (stat?.pfEmployeePaise ?? 0),
+        esi: acc.esi + (stat?.esiEmployeePaise ?? 0),
+        pt: acc.pt + (stat?.ptPaise ?? 0),
+      };
+    },
+    { gross: 0, deductions: 0, net: 0, tds: 0, pf: 0, esi: 0, pt: 0 }
+  );
+
+  const rows = slips.map((slip) => {
+    const stat = slip.statutoryJson as { tdsPaise?: number } | null;
+    return createElement(
+      View,
+      { key: slip.id, style: s.tr },
+      createElement(Text, { style: { ...s.tdText, flex: 1.5 } }, `${getMonthName(slip.payRun.month)} ${slip.payRun.year}`),
+      createElement(Text, { style: { ...s.tdAmount, width: 60 } }, String(slip.paidDays)),
+      createElement(Text, { style: { ...s.tdAmount, width: 80 } }, inr(paiseToRupees(slip.grossPaise))),
+      createElement(Text, { style: { ...s.tdAmount, width: 80 } }, inr(paiseToRupees(slip.totalDeductionsPaise))),
+      createElement(Text, { style: { ...s.tdAmount, width: 80 } }, inr(paiseToRupees(slip.netPaise))),
+      createElement(Text, { style: { ...s.tdAmount, width: 80 } }, inr(paiseToRupees(stat?.tdsPaise ?? 0)))
+    );
+  });
+
+  return createElement(
+    Document as unknown as import("react").ElementType,
+    null,
+    createElement(
+      Page as unknown as import("react").ElementType,
+      { size: "A4", style: s.page },
+      createElement(
+        View,
+        { style: s.header },
+        createElement(
+          View,
+          { style: s.headerRow },
+          createElement(
+            View,
+            null,
+            createElement(Text, { style: s.company }, company.name),
+            companyAddr ? createElement(Text, { style: s.companySub }, companyAddr) : null,
+            company.pan
+              ? createElement(Text, { style: s.companySub }, `PAN: ${company.pan}  ·  TAN: ${company.tan ?? "—"}`)
+              : null
+          ),
+          createElement(
+            View,
+            null,
+            createElement(Text, { style: s.title }, "Cumulative Payslip"),
+            createElement(
+              Text,
+              { style: s.titleSub },
+              `${getMonthName(fromSlip.payRun.month)} ${fromSlip.payRun.year} – ${getMonthName(toSlip.payRun.month)} ${toSlip.payRun.year}`
+            )
+          )
+        )
+      ),
+      createElement(
+        View,
+        { style: s.body },
+        createElement(
+          View,
+          { style: s.empSection },
+          createElement(
+            View,
+            { style: s.empHeader },
+            createElement(Text, { style: s.empHeaderText }, "Employee Details")
+          ),
+          createElement(
+            View,
+            { style: s.empTable },
+            empCell("Employee Name", `${employee.firstName} ${employee.lastName}`.trim() || "—"),
+            empCell("Employee ID", employee.employeeCode),
+            empCell("Designation", employee.designation ?? "—"),
+            empCell("Department", employee.department ?? "—"),
+            empCell("PAN", employee.pan ?? "—"),
+            empCell("UAN / PF No.", employee.uan ?? "—"),
+            empCell("Bank Name", employee.bankName ?? "—"),
+            empCell("Account No.", employee.bankAccountNo ?? "—")
+          )
+        ),
+        createElement(
+          View,
+          { style: { ...s.sectionHeader, ...s.sectionHeaderEarnings, marginTop: 8 } },
+          createElement(Text, { style: s.sectionHeaderText }, "Month-wise Summary")
+        ),
+        createElement(
+          View,
+          { style: s.table },
+          createElement(
+            View,
+            { style: s.trHead },
+            createElement(Text, { style: { ...s.thText, flex: 1.5 } }, "Month"),
+            createElement(Text, { style: { ...s.thText, width: 60, textAlign: "right" }, wrap: false }, "Paid Days"),
+            createElement(Text, { style: { ...s.thText, width: 80, textAlign: "right" } }, "Gross"),
+            createElement(Text, { style: { ...s.thText, width: 80, textAlign: "right" } }, "Deductions"),
+            createElement(Text, { style: { ...s.thText, width: 80, textAlign: "right" } }, "Net Pay"),
+            createElement(Text, { style: { ...s.thText, width: 80, textAlign: "right" } }, "TDS")
+          ),
+          ...rows,
+          createElement(
+            View,
+            { style: s.trTotal },
+            createElement(Text, { style: { ...s.tdTotal, flex: 1.5 } }, "Total"),
+            createElement(Text, { style: { ...s.tdTotalAmt, width: 60 } }, ""),
+            createElement(Text, { style: { ...s.tdTotalAmt, width: 80 } }, inr(paiseToRupees(totals.gross))),
+            createElement(Text, { style: { ...s.tdTotalAmt, width: 80 } }, inr(paiseToRupees(totals.deductions))),
+            createElement(Text, { style: { ...s.tdTotalAmt, width: 80 } }, inr(paiseToRupees(totals.net))),
+            createElement(Text, { style: { ...s.tdTotalAmt, width: 80 } }, inr(paiseToRupees(totals.tds)))
+          )
+        ),
+        createElement(
+          View,
+          { style: { ...s.sectionHeader, ...s.sectionHeaderDeductions, marginTop: 14 } },
+          createElement(Text, { style: s.sectionHeaderText }, "Cumulative Statutory (Employee Contributions)")
+        ),
+        createElement(
+          View,
+          { style: s.table },
+          row("PF (Provident Fund)", inr(paiseToRupees(totals.pf))),
+          row("ESI (State Insurance)", inr(paiseToRupees(totals.esi))),
+          row("PT (Professional Tax)", inr(paiseToRupees(totals.pt))),
+          row("TDS (Income Tax)", inr(paiseToRupees(totals.tds)))
+        ),
+        createElement(
+          View,
+          { style: { marginTop: 10, padding: 8, backgroundColor: "#f1f5f9" } },
+          createElement(
+            Text,
+            { style: { fontSize: 8, color: "#6b7280", fontStyle: "italic" } },
+            `This is a system-generated cumulative payslip covering ${slips.length} month(s) and does not require a physical signature.`
+          )
+        )
+      ),
+      createElement(
+        View,
+        { style: s.footer, fixed: true },
+        createElement(
+          Text,
+          { style: s.footerText },
+          "This is a system-generated payslip and does not require a physical signature."
+        ),
+        createElement(
+          Text,
+          { style: s.footerRight },
+          `Generated on ${new Date().toLocaleDateString("en-IN")}`
+        )
+      )
+    )
+  );
+}
+
 function attCell(label: string, value: string) {
   return createElement(
     View,
@@ -446,6 +639,15 @@ function bottomRow(key: string, val: string, last: boolean) {
     { style: last ? { ...s.bottomTr, ...s.bottomTrLast } : s.bottomTr },
     createElement(Text, { style: s.bottomKey }, key),
     createElement(Text, { style: s.bottomVal }, val)
+  );
+}
+
+function row(label: string, value: string) {
+  return createElement(
+    View,
+    { style: s.bottomTr },
+    createElement(Text, { style: s.bottomKey }, label),
+    createElement(Text, { style: s.bottomVal }, value)
   );
 }
 
@@ -470,6 +672,26 @@ export async function generatePayslipPdf(slipId: string): Promise<Buffer> {
       statutoryJson: slip.statutoryJson,
     },
   });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return renderToBuffer(doc as any);
+}
+
+/**
+ * A single-page "cumulative payslip" for a date range. Renders:
+ * - Company header + employee details (same as a single payslip)
+ * - A per-month summary table (paid days, gross, deductions, net, TDS)
+ * - A YTD totals row (gross, deductions, net, TDS, PF, ESI, PT)
+ *
+ * Used by the custom-date-range download.
+ */
+export async function generateCumulativePayslipPdf(
+  slips: PaySlipForPdf[],
+  company: Company,
+  employee: EmployeeForPdf
+): Promise<Buffer> {
+  if (slips.length === 0) throw new Error("No payslips in range");
+
+  const doc = CumulativePayslipDoc({ company, employee, slips });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return renderToBuffer(doc as any);
 }

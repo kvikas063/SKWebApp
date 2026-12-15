@@ -9,10 +9,11 @@ import { ProjectFilter } from "./project-filter";
 import { NewProjectPopup } from "./new-project-popup";
 import { formatINRCompact } from "@/lib/money";
 
-export default async function ProjectsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+export default async function ProjectsPage({ searchParams }: { searchParams: Promise<{ status?: string; mine?: string }> }) {
   await requireAuth();
   const params = await searchParams;
-  const projects = await getProjects({ status: params.status });
+  const mine = params.mine === "true" || params.mine === "1";
+  const projects = await getProjects({ status: params.status, mine });
   const employees = await getProjectEmployees();
 
   const total = projects.length;
@@ -24,10 +25,10 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Projects"
-        description="Manage construction projects, track progress, and coordinate teams"
+        title={mine ? "My Projects" : "Projects"}
+        description={mine ? "Projects where you are the manager" : "Manage construction projects, track progress, and coordinate teams"}
         icon={FolderKanban}
-        actions={<NewProjectPopup employees={employees} />}
+        actions={mine ? undefined : <NewProjectPopup employees={employees} />}
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
