@@ -105,7 +105,7 @@ export function EmployeesList({
   return (
     <Card>
       <CardContent className="p-0">
-        <div className="flex flex-col gap-2 border-b p-4 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-2 border-b px-6 py-4 sm:flex-row sm:items-center">
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -132,7 +132,7 @@ export function EmployeesList({
             <select
               value={department}
               onChange={(e) => navigate({ department: e.target.value === "ALL" ? null : e.target.value })}
-              className="h-10 rounded-md border border-input bg-background px-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              className="glass-input h-10 rounded-xl border px-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-ring"
             >
               <option value="ALL">All departments ({departmentTotal})</option>
               {departmentCounts.map((d) => (
@@ -166,7 +166,7 @@ export function EmployeesList({
           </div>
         ) : (
           <>
-            <ul className={`divide-y transition-opacity ${isPending ? "opacity-60" : "opacity-100"}`}>
+            <ul className={`divide-y divide-border/70 transition-opacity ${isPending ? "opacity-60" : "opacity-100"}`}>
               {employees.map((emp) => {
                 const gross = emp.salaryComponents
                   .filter((c) => c.type === "EARNING")
@@ -176,7 +176,7 @@ export function EmployeesList({
                   <li key={emp.id}>
                     <Link
                       href={`/employees/${emp.employeeCode}`}
-                      className="flex items-center gap-4 p-4 transition-colors hover:bg-muted/50"
+                      className="flex items-center gap-4 px-6 py-4 transition-colors hover:bg-white/45 dark:hover:bg-white/[0.04]"
                     >
                       <Avatar className="h-10 w-10">
                         <AvatarFallback className="bg-gradient-to-br from-indigo-500 to-purple-600 text-sm font-semibold text-white">
@@ -185,7 +185,7 @@ export function EmployeesList({
                       </Avatar>
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-semibold">{fullName}</p>
-                        <p className="flex items-center gap-3 text-xs text-muted-foreground">
+                        <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
                           <span className="font-mono">{emp.employeeCode}</span>
                           {emp.designation && (
                             <span className="flex items-center gap-1">

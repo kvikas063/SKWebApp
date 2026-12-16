@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,18 +31,32 @@ type Company = {
   } | null;
 };
 
-function ReadOnlyField({ label, value }: { label: string; value: string | null }) {
+function ReadOnlyField({
+  label,
+  value,
+  mono,
+}: {
+  label: string;
+  value: string | null;
+  mono?: boolean;
+}) {
   return (
-    <div className="space-y-2">
-      <Label className="text-muted-foreground">{label}</Label>
-      <div className="flex h-10 items-center rounded-md border border-dashed bg-muted/30 px-3 text-sm">
-        {value || <span className="text-muted-foreground">—</span>}
-      </div>
+    <div className="space-y-1 rounded-xl bg-slate-900/[0.025] px-3.5 py-2.5 dark:bg-white/[0.03]">
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        {label}
+      </p>
+      <p className={cn("text-sm font-medium text-foreground", mono && "font-mono")}>
+        {value || <span className="font-normal text-muted-foreground">—</span>}
+      </p>
     </div>
   );
 }
 
+const editInputClass =
+  "bg-white/90 border-indigo-300/80 shadow-sm hover:border-indigo-400 focus-visible:border-indigo-500 focus-visible:ring-indigo-500/30 dark:bg-slate-950/75 dark:border-indigo-500/40 dark:hover:border-indigo-400/60";
+
 export function SettingsForm({ company }: { company: Company }) {
+  const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -79,6 +94,7 @@ export function SettingsForm({ company }: { company: Company }) {
       });
       setSaved(true);
       setEditing(false);
+      router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to save");
     } finally {
@@ -89,12 +105,30 @@ export function SettingsForm({ company }: { company: Company }) {
   return (
     <div className="space-y-6">
       <form onSubmit={handleSubmit} className="space-y-6">
-        <Card className={cn(editing && "border-indigo-300 dark:border-indigo-800")}>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0">
+        <Card
+          className={cn(
+            "transition-all duration-200",
+            editing && "border-indigo-400/80 ring-2 ring-indigo-500/25 shadow-lg shadow-indigo-500/10 dark:border-indigo-400/50"
+          )}
+        >
+          <CardHeader
+            className={cn(
+              "flex flex-row items-center justify-between space-y-0 rounded-t-2xl transition-colors",
+              editing && "border-b bg-indigo-500/[0.06] pb-4 dark:bg-indigo-500/[0.08]"
+            )}
+          >
             <div>
-              <CardTitle>Company Details</CardTitle>
+              <div className="flex items-center gap-2.5">
+                <CardTitle>Company Details</CardTitle>
+                {editing && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/40 bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-indigo-500" />
+                    Editing
+                  </span>
+                )}
+              </div>
               {editing && (
-                <p className="mt-1 text-xs text-muted-foreground">Editing mode — changes will be saved when you click Save</p>
+                <p className="mt-1 text-xs text-muted-foreground">Update fields below and click Save Settings to apply changes</p>
               )}
             </div>
             {!editing ? (
@@ -128,59 +162,59 @@ export function SettingsForm({ company }: { company: Company }) {
               </div>
             )}
           </CardHeader>
-          <CardContent className="grid gap-4 md:grid-cols-2">
+          <CardContent className={cn("grid gap-4 md:grid-cols-2", editing && "pt-6")}>
             {editing ? (
               <>
-                <div className="space-y-2">
-                  <Label htmlFor="name">Company Name</Label>
-                  <Input id="name" name="name" defaultValue={company.name} required autoFocus />
+                <div className="space-y-1.5">
+                  <Label htmlFor="name" className="text-xs font-semibold text-foreground">Company Name</Label>
+                  <Input id="name" name="name" defaultValue={company.name} required autoFocus className={editInputClass} />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="pan">PAN</Label>
-                  <Input id="pan" name="pan" defaultValue={company.pan || ""} />
+                <div className="space-y-1.5">
+                  <Label htmlFor="pan" className="text-xs font-semibold text-foreground">PAN</Label>
+                  <Input id="pan" name="pan" defaultValue={company.pan || ""} className={cn(editInputClass, "font-mono")} />
                 </div>
-                <div className="space-y-2 md:col-span-2">
-                  <Label htmlFor="address">Address</Label>
-                  <Input id="address" name="address" defaultValue={company.address || ""} />
+                <div className="space-y-1.5 md:col-span-2">
+                  <Label htmlFor="address" className="text-xs font-semibold text-foreground">Address</Label>
+                  <Input id="address" name="address" defaultValue={company.address || ""} className={editInputClass} />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="city">City</Label>
-                  <Input id="city" name="city" defaultValue={company.city || ""} />
+                <div className="space-y-1.5">
+                  <Label htmlFor="city" className="text-xs font-semibold text-foreground">City</Label>
+                  <Input id="city" name="city" defaultValue={company.city || ""} className={editInputClass} />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="state">State</Label>
-                  <Input id="state" name="state" defaultValue={company.state || ""} />
+                <div className="space-y-1.5">
+                  <Label htmlFor="state" className="text-xs font-semibold text-foreground">State</Label>
+                  <Input id="state" name="state" defaultValue={company.state || ""} className={editInputClass} />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="pincode">Pincode</Label>
-                  <Input id="pincode" name="pincode" defaultValue={company.pincode || ""} />
+                <div className="space-y-1.5">
+                  <Label htmlFor="pincode" className="text-xs font-semibold text-foreground">Pincode</Label>
+                  <Input id="pincode" name="pincode" defaultValue={company.pincode || ""} className={cn(editInputClass, "font-mono")} />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="tan">TAN</Label>
-                  <Input id="tan" name="tan" defaultValue={company.tan || ""} />
+                <div className="space-y-1.5">
+                  <Label htmlFor="tan" className="text-xs font-semibold text-foreground">TAN</Label>
+                  <Input id="tan" name="tan" defaultValue={company.tan || ""} className={cn(editInputClass, "font-mono")} />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="pfNumber">PF Registration</Label>
-                  <Input id="pfNumber" name="pfNumber" defaultValue={company.pfNumber || ""} />
+                <div className="space-y-1.5">
+                  <Label htmlFor="pfNumber" className="text-xs font-semibold text-foreground">PF Registration</Label>
+                  <Input id="pfNumber" name="pfNumber" defaultValue={company.pfNumber || ""} className={cn(editInputClass, "font-mono")} />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="esiNumber">ESI Registration</Label>
-                  <Input id="esiNumber" name="esiNumber" defaultValue={company.esiNumber || ""} />
+                <div className="space-y-1.5">
+                  <Label htmlFor="esiNumber" className="text-xs font-semibold text-foreground">ESI Registration</Label>
+                  <Input id="esiNumber" name="esiNumber" defaultValue={company.esiNumber || ""} className={cn(editInputClass, "font-mono")} />
                 </div>
               </>
             ) : (
               <>
                 <ReadOnlyField label="Company Name" value={company.name} />
-                <ReadOnlyField label="PAN" value={company.pan} />
+                <ReadOnlyField label="PAN" value={company.pan} mono />
                 <div className="md:col-span-2">
                   <ReadOnlyField label="Address" value={company.address} />
                 </div>
                 <ReadOnlyField label="City" value={company.city} />
                 <ReadOnlyField label="State" value={company.state} />
-                <ReadOnlyField label="Pincode" value={company.pincode} />
-                <ReadOnlyField label="TAN" value={company.tan} />
-                <ReadOnlyField label="PF Registration" value={company.pfNumber} />
-                <ReadOnlyField label="ESI Registration" value={company.esiNumber} />
+                <ReadOnlyField label="Pincode" value={company.pincode} mono />
+                <ReadOnlyField label="TAN" value={company.tan} mono />
+                <ReadOnlyField label="PF Registration" value={company.pfNumber} mono />
+                <ReadOnlyField label="ESI Registration" value={company.esiNumber} mono />
               </>
             )}
           </CardContent>
@@ -196,27 +230,27 @@ export function SettingsForm({ company }: { company: Company }) {
               <p className="text-xs text-muted-foreground">These are configured per company policy and cannot be edited from the UI</p>
             </CardHeader>
             <CardContent className="grid gap-3 text-sm sm:grid-cols-2 md:grid-cols-3">
-              <div className="rounded-md border bg-muted/30 p-3">
+              <div className="glass-subtle rounded-xl border p-3">
                 <p className="text-xs text-muted-foreground">PF Employee</p>
                 <p className="text-lg font-semibold">{company.statutoryConfig.pfEmployeeRate}%</p>
               </div>
-              <div className="rounded-md border bg-muted/30 p-3">
+              <div className="glass-subtle rounded-xl border p-3">
                 <p className="text-xs text-muted-foreground">PF Employer</p>
                 <p className="text-lg font-semibold">{company.statutoryConfig.pfEmployerRate}%</p>
               </div>
-              <div className="rounded-md border bg-muted/30 p-3">
+              <div className="glass-subtle rounded-xl border p-3">
                 <p className="text-xs text-muted-foreground">ESI Employee</p>
                 <p className="text-lg font-semibold">{company.statutoryConfig.esiEmployeeRate}%</p>
               </div>
-              <div className="rounded-md border bg-muted/30 p-3">
+              <div className="glass-subtle rounded-xl border p-3">
                 <p className="text-xs text-muted-foreground">ESI Employer</p>
                 <p className="text-lg font-semibold">{company.statutoryConfig.esiEmployerRate}%</p>
               </div>
-              <div className="rounded-md border bg-muted/30 p-3">
+              <div className="glass-subtle rounded-xl border p-3">
                 <p className="text-xs text-muted-foreground">ESI Threshold</p>
                 <p className="text-lg font-semibold">₹{company.statutoryConfig.esiWageThresholdPaise / 100}</p>
               </div>
-              <div className="rounded-md border bg-muted/30 p-3">
+              <div className="glass-subtle rounded-xl border p-3">
                 <p className="text-xs text-muted-foreground">PF Ceiling</p>
                 <p className="text-lg font-semibold">₹{company.statutoryConfig.pfWageCeilingPaise / 100}</p>
               </div>

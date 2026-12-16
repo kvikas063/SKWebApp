@@ -145,7 +145,7 @@ export function PayslipPreviewDialog({ slipId, triggerLabel = "Preview" }: { sli
       </Button>
       <DialogContent className="max-w-4xl gap-0 p-0 sm:max-w-4xl">
         <div className="flex max-h-[90vh] flex-col">
-          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-card pl-6 pr-14 py-3">
+          <div className="glass-subtle flex shrink-0 items-center justify-between gap-3 border-b pl-6 pr-14 py-3">
             <div className="min-w-0">
               <h2 className="truncate text-base font-semibold text-foreground">Payslip Preview</h2>
               <p className="truncate text-xs text-muted-foreground">Review the payslip before downloading the PDF</p>
@@ -157,7 +157,7 @@ export function PayslipPreviewDialog({ slipId, triggerLabel = "Preview" }: { sli
               </Button>
             </div>
           </div>
-          <div className="flex-1 overflow-y-auto bg-muted p-6">
+          <div className="flex-1 overflow-y-auto bg-slate-900/5 p-6 dark:bg-black/25">
             {loading ? (
               <div className="flex h-64 items-center justify-center">
                 <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />

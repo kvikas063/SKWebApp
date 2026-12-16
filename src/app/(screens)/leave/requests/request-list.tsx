@@ -80,7 +80,7 @@ export function LeaveRequestList({
     <>
       <div className="space-y-3">
         {requests.map((req) => (
-          <div key={req.id} className="flex items-center justify-between rounded-lg border p-4 transition-colors hover:bg-muted/50">
+          <div key={req.id} className="glass-subtle flex flex-col justify-between gap-3 rounded-xl border p-4 transition-colors hover:bg-white/60 sm:flex-row sm:items-center dark:hover:bg-white/[0.06]">
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 <p className="font-semibold">
@@ -106,7 +106,11 @@ export function LeaveRequestList({
               )}
             </div>
             {status === "PENDING" ? (
-              <LeaveReviewButtons requestId={req.id} />
+              <LeaveReviewButtons
+                requestId={req.id}
+                employeeName={`${req.employee.firstName} ${req.employee.lastName}`}
+                leaveSummary={`${req.leaveType} · ${req.days} day(s) · ${formatDate(req.startDate)} – ${formatDate(req.endDate)}`}
+              />
             ) : (
               <Badge
                 variant={status === "APPROVED" ? "success" : "destructive"}

@@ -73,7 +73,7 @@ export default async function LeaveRequestsPage({ searchParams }: { searchParams
         />
       </div>
 
-      <div className="inline-flex items-center gap-1 rounded-lg border border-border bg-card p-1 shadow-sm">
+      <div className="glass-subtle inline-flex items-center gap-1 rounded-2xl border p-1.5">
         {STATUS_TABS.map((tab) => {
           const TabIcon = tab.icon;
           const active = tab.key === status;

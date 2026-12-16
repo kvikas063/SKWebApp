@@ -142,7 +142,7 @@ export default async function HolidaysPage() {
                       key={h.id}
                       className="flex items-center gap-4 p-3 transition-colors hover:bg-muted/40"
                     >
-                      <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl border bg-card shadow-sm">
+                      <div className="glass-subtle flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl border">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{monthShort}</span>
                         <span className="text-xl font-bold leading-none text-foreground">{day}</span>
                       </div>

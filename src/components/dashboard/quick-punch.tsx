@@ -74,7 +74,7 @@ export function QuickPunch({
         : "Tap the button to start your day";
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border bg-card shadow-sm">
+    <div className="glass relative overflow-hidden rounded-2xl border">
       <div
         className={cn(
           "absolute inset-0 bg-gradient-to-br opacity-90",

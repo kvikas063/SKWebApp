@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Mail, Lock, GraduationCap, ArrowRight, AlertCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/lib/hooks/use-toast";
+import { AmbientBackdrop } from "@/components/layout/ambient-backdrop";
 
 function LoginForm() {
   const router = useRouter();
@@ -48,10 +49,7 @@ function LoginForm() {
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-gradient-to-br from-indigo-500/30 to-purple-500/20 blur-3xl" />
-        <div className="absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-gradient-to-br from-violet-500/20 to-pink-500/20 blur-3xl" />
-      </div>
+      <AmbientBackdrop />
 
       <main className="flex flex-1 items-center justify-center p-4">
         <div className="w-full max-w-md">
@@ -63,7 +61,7 @@ function LoginForm() {
             <p className="mt-1 text-sm text-muted-foreground">Sign in to your account</p>
           </div>
 
-          <Card className="overflow-hidden border-white/20 shadow-2xl shadow-indigo-500/10">
+          <Card className="glass-strong overflow-hidden shadow-2xl shadow-indigo-500/15">
             <CardHeader className="space-y-1 pb-4">
               <CardTitle className="text-center text-lg">Welcome back</CardTitle>
               <CardDescription className="text-center">
@@ -103,7 +101,7 @@ function LoginForm() {
                   </div>
                 </div>
                 {error && (
-                  <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm" style={{ color: "#bd1727" }}>
+                  <div className="flex items-center gap-2 rounded-xl border border-rose-300/60 bg-rose-500/10 p-3 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300">
                     <AlertCircle className="h-4 w-4 shrink-0" />
                     <span>{error}</span>
                   </div>
@@ -124,7 +122,7 @@ function LoginForm() {
               </form>
             </CardContent>
             <CardFooter className="flex flex-col gap-3 border-t pt-4">
-              <div className="w-full rounded-xl border border-dashed border-indigo-200 bg-indigo-50/50 p-3 text-center text-xs text-muted-foreground dark:border-indigo-900/50 dark:bg-indigo-950/30">
+              <div className="glass-subtle w-full rounded-xl border border-dashed border-indigo-300/60 p-3 text-center text-xs text-muted-foreground dark:border-indigo-500/30">
                 <span className="font-bold">Demo:</span> admin@demo.com / admin123 &nbsp;|&nbsp; manager@demo.com / manager123
               </div>
             </CardFooter>
@@ -140,7 +138,7 @@ function LoginForm() {
         </div>
       </main>
 
-      <footer className="relative z-10 mt-auto border-t bg-card/40 backdrop-blur-sm">
+      <footer className="glass-subtle relative z-10 mt-auto border-t">
         <div className="mx-auto flex max-w-2xl flex-col items-center justify-between gap-3 px-4 py-2.5 text-xs text-muted-foreground sm:flex-row sm:px-6">
           <p>
             © {new Date().getFullYear()} <span className="font-semibold text-foreground/80">HRMS Suite</span>. All rights reserved.

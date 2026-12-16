@@ -91,13 +91,13 @@ export function OrgDirectoryTable({
   if (total === 0) {
     return (
       <>
-        <div className="flex flex-col gap-2 border-b px-4 py-2 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-2 border-b px-6 py-3 sm:flex-row sm:items-center">
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={`Search ${tab}…`}
-            className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-ring sm:w-72"
+            className="glass-input h-9 w-full rounded-xl border px-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-ring sm:w-72"
           />
         </div>
         <p className="p-6 text-center text-sm text-muted-foreground">No matches found.</p>
@@ -116,7 +116,7 @@ export function OrgDirectoryTable({
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={`Search ${tab}…`}
-          className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-ring sm:w-72"
+          className="glass-input h-9 w-full rounded-xl border px-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-ring sm:w-72"
         />
         <p className="text-xs text-muted-foreground sm:ml-auto">
           <span className="font-semibold text-foreground">{total}</span>

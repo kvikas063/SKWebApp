@@ -97,7 +97,7 @@ export function ApplyLeaveCard({ employeeId }: { employeeId: string }) {
       <DialogTrigger asChild>
         <button
           type="button"
-          className="group relative block w-full overflow-hidden rounded-2xl border bg-card p-6 text-left shadow-sm transition-all hover:border-indigo-300 hover:shadow-md dark:hover:border-indigo-700"
+          className="glass group relative block w-full overflow-hidden rounded-2xl border p-6 text-left transition-all hover:border-indigo-400/60 hover:shadow-xl dark:hover:border-indigo-400/40"
         >
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-violet-500/5 to-purple-500/5" />
           <div className="relative flex items-center gap-5">
@@ -145,7 +145,7 @@ export function ApplyLeaveCard({ employeeId }: { employeeId: string }) {
                 <select
                   id="card-leaveType"
                   name="leaveType"
-                  className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="glass-input flex h-9 w-full rounded-xl border px-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-ring"
                   required
                 >
                   <option value="CASUAL">Casual</option>
@@ -158,7 +158,7 @@ export function ApplyLeaveCard({ employeeId }: { employeeId: string }) {
                 <select
                   id="card-dayType"
                   name="dayType"
-                  className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="glass-input flex h-9 w-full rounded-xl border px-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-ring"
                   defaultValue="FULL"
                 >
                   <option value="FULL">Full Day</option>

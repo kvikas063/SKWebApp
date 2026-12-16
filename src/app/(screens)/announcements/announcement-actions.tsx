@@ -93,7 +93,7 @@ export function AnnouncementActions({ mode, id, pinned }: { mode: "new" | "row" 
               onChange={(e) => setBody(e.target.value)}
               required
               rows={5}
-              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="glass-input w-full rounded-xl border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               placeholder="Share the details with your team..."
             />
           </div>
@@ -104,7 +104,7 @@ export function AnnouncementActions({ mode, id, pinned }: { mode: "new" | "row" 
                 id="audience"
                 value={audience}
                 onChange={(e) => setAudience(e.target.value)}
-                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                className="glass-input h-10 w-full rounded-xl border px-3 text-sm"
               >
                 <option value="ALL">Everyone</option>
                 <option value="ADMIN">Admins only</option>
@@ -113,7 +113,7 @@ export function AnnouncementActions({ mode, id, pinned }: { mode: "new" | "row" 
             </div>
             <div className="space-y-2">
               <Label>Options</Label>
-              <div className="flex h-10 items-center gap-3 rounded-md border bg-muted/30 px-3">
+              <div className="glass-subtle flex h-10 items-center gap-3 rounded-xl border px-3">
                 <label className="flex items-center gap-1.5 text-xs">
                   <input type="checkbox" checked={pinnedState} onChange={(e) => setPinnedState(e.target.checked)} className="h-3.5 w-3.5" />
                   Pin

@@ -24,9 +24,12 @@ export function Toaster() {
       visibleToasts={5}
       toastOptions={{
         style: {
-          background: "var(--card)",
+          background: "var(--glass-bg-strong)",
           color: "var(--card-foreground)",
-          border: "1px solid var(--border)",
+          border: "1px solid var(--glass-border)",
+          backdropFilter: "blur(20px) saturate(170%)",
+          WebkitBackdropFilter: "blur(20px) saturate(170%)",
+          boxShadow: "var(--glass-shadow)",
         },
       }}
     />

@@ -94,9 +94,9 @@ export function EmailLogList({
 
   return (
     <>
-      <ul className="divide-y">
+      <ul className="divide-y divide-border/70">
         {logs.map((log) => (
-          <li key={log.id} className="flex items-start gap-3 p-4">
+          <li key={log.id} className="flex items-start gap-3.5 px-6 py-4">
             <div className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${statusClasses(log.status)}`}>
               <StatusIcon status={log.status} />
             </div>

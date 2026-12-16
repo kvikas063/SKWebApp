@@ -14,12 +14,9 @@ export async function getAdminDashboard(companyId: string) {
   const sevenDaysAgo = new Date(today);
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
 
-  const [employeeCount, presentToday, pendingLeaves, latestPayRun, depts, recentAttendance, last6PayRuns, recentAudit, pendingLeaveReqs] =
+  const [employeeCount, pendingLeaves, latestPayRun, depts, recentAttendance, last6PayRuns, recentAudit, pendingLeaveReqs] =
     await Promise.all([
       prisma.employee.count({ where: { companyId, isActive: true } }),
-      prisma.attendance.count({
-        where: { date: today, status: "PRESENT" },
-      }),
       prisma.leaveRequest.count({ where: { status: "PENDING" } }),
       prisma.payRun.findFirst({
         where: { companyId, status: "FINALIZED" },
@@ -68,6 +65,8 @@ export async function getAdminDashboard(companyId: string) {
       attendanceByDay.set(key, (attendanceByDay.get(key) ?? 0) + 1);
     }
   }
+  const presentToday = attendanceByDay.get(today.toISOString().slice(0, 10)) ?? 0;
+
   const attendanceTrend = Array.from(attendanceByDay.entries()).map(([k, v]) => ({
     label: new Date(k).toLocaleDateString("en-IN", { weekday: "short" }),
     value: v,

@@ -32,7 +32,7 @@ function NodeCard({ node, depth = 0 }: { node: OrgNode; depth?: number }) {
       <div className="relative flex items-center">
         <div
           className={cn(
-            "group relative w-44 shrink-0 rounded-xl border bg-card p-2.5 shadow-sm transition-all hover:shadow-md",
+            "glass group relative w-44 shrink-0 rounded-xl border p-2.5 transition-all hover:shadow-md",
             !node.isActive && "opacity-60"
           )}
         >
@@ -66,7 +66,7 @@ function NodeCard({ node, depth = 0 }: { node: OrgNode; depth?: number }) {
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); setExpanded((v) => !v); }}
-              className="absolute -right-3 top-1/2 z-30 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border bg-background transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="glass-strong absolute -right-3 top-1/2 z-30 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border transition-colors hover:bg-white/80 dark:hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               aria-label={expanded ? "Collapse reports" : "Expand reports"}
               title={expanded ? "Collapse reports" : "Expand reports"}
             >
@@ -239,7 +239,7 @@ export function OrgChartView({
 
   return (
     <div className="relative h-full w-full">
-      <div className="absolute bottom-3 right-3 z-20 flex flex-col items-stretch gap-1 rounded-xl border border-indigo-200/60 bg-background/90 p-1 shadow-lg shadow-indigo-500/20 ring-1 ring-indigo-500/10 backdrop-blur">
+      <div className="glass-strong absolute bottom-3 right-3 z-20 flex flex-col items-stretch gap-1 rounded-xl border p-1 shadow-lg shadow-indigo-500/15 ring-1 ring-indigo-500/10">
         <Button size="icon" variant="ghost" onClick={zoomIn} className="h-8 w-8" aria-label="Zoom in">
           <ZoomIn className="h-4 w-4" />
         </Button>
@@ -269,7 +269,7 @@ export function OrgChartView({
         onPointerCancel={endPan}
         onPointerLeave={endPan}
         className={cn(
-          "h-full w-full select-none overflow-auto rounded-lg border bg-slate-50/40 dark:bg-slate-900/30",
+          "glass-subtle h-full w-full select-none overflow-auto rounded-lg border",
           isPanning ? "cursor-grabbing" : "cursor-grab"
         )}
         style={{ minHeight: 280, maxHeight: "100%", touchAction: "pan-y" }}

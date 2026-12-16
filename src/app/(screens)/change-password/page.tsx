@@ -1,6 +1,6 @@
-import { PageHeader } from "@/components/ui/page-header";
+import Link from "next/link";
 import { ChangePasswordForm } from "./change-password-form";
-import { KeyRound, ShieldCheck, Lock } from "lucide-react";
+import { ShieldCheck, Lock, ArrowLeft } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { requireAuth } from "@/lib/rbac";
 
@@ -9,6 +9,12 @@ export default async function ChangePasswordPage() {
 
   return (
     <div className="space-y-6">
+      <Link
+        href="/profile"
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" /> Back to Profile
+      </Link>
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">

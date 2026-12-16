@@ -1,11 +1,9 @@
-import { PageHeader } from "@/components/ui/page-header";
 import { getMyProfile } from "@/lib/actions/profile";
 import { EditProfileForm } from "./edit-profile-form";
 import { ProfilePhotoUpload } from "./profile-photo-upload";
-import { User, Info } from "lucide-react";
+import { Info, ArrowLeft } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 
 export default async function EditProfilePage() {
   const profile = await getMyProfile();
@@ -19,7 +17,7 @@ export default async function EditProfilePage() {
     <div className="space-y-6">
       <Link
         href="/profile"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft className="h-3.5 w-3.5" /> Back to Profile
       </Link>

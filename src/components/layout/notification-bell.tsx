@@ -69,7 +69,7 @@ export function NotificationBell({
     if (open && buttonRef.current) {
       const rect = buttonRef.current.getBoundingClientRect();
       setAnchorRect({
-        top: rect.bottom + window.scrollY + 8,
+        top: rect.bottom + 8,
         right: window.innerWidth - rect.right,
       });
     } else {
@@ -146,8 +146,12 @@ export function NotificationBell({
       {mounted && open && anchorRect && createPortal(
         <div
           data-notification-panel
-          className="fixed z-[1000] w-[380px] origin-top-right overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-2xl shadow-indigo-500/30 ring-1 ring-indigo-500/30 animate-in fade-in-0 zoom-in-95 slide-in-from-top-2 duration-200"
-          style={{ top: anchorRect.top, right: anchorRect.right }}
+          className="fixed z-[1000] w-[380px] origin-top-right overflow-hidden rounded-2xl border border-[var(--border-solid)] bg-[var(--card-solid)] text-[var(--card-foreground)] shadow-2xl shadow-indigo-500/30 ring-1 ring-indigo-500/30 animate-in fade-in-0 zoom-in-95 slide-in-from-top-2 duration-200"
+          style={{
+            top: anchorRect.top,
+            right: anchorRect.right,
+            backgroundColor: "var(--card-solid)",
+          }}
           role="menu"
         >
           <div className="flex items-center justify-between gap-2 border-b bg-gradient-to-r from-indigo-50 via-violet-50/40 to-pink-50/40 px-4 py-3 dark:from-indigo-950/40 dark:via-violet-950/30 dark:to-pink-950/30">
@@ -166,8 +170,7 @@ export function NotificationBell({
               <button
                 type="button"
                 onClick={handleMarkAll}
-                style={{ color: "#0f172a" }}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition-colors hover:bg-slate-500/10 dark:[color:#f1f5f9]"
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold text-slate-900 transition-colors hover:bg-slate-500/10 dark:text-slate-100 dark:hover:bg-white/10"
               >
                 <CheckCheck className="h-3 w-3" />
                 Mark all
@@ -196,7 +199,7 @@ export function NotificationBell({
                         type="button"
                         onClick={() => handleMarkRead(n.id, n.href)}
                         className={cn(
-                          "group/item flex w-full items-start gap-3 px-3 py-3 text-left transition-colors duration-200 ease-out hover:bg-muted"
+                          "group/item flex w-full items-start gap-3 px-3 py-3 text-left transition-colors duration-200 ease-out hover:bg-slate-100 dark:hover:bg-slate-800/70"
                         )}
                       >
                         <div

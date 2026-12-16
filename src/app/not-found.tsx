@@ -2,11 +2,13 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { AlertTriangle, Home, ArrowLeft } from "lucide-react";
+import { AmbientBackdrop } from "@/components/layout/ambient-backdrop";
 
 export default function NotFound() {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-background p-4">
-      <Card className="w-full max-w-2xl border-white/20 shadow-2xl shadow-indigo-500/10">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden p-4">
+      <AmbientBackdrop />
+      <Card className="glass-strong w-full max-w-2xl shadow-2xl shadow-indigo-500/15">
         <div className="relative h-1.5 bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-600" />
         <CardContent className="flex flex-col items-center gap-4 p-6 text-center sm:p-8">
           <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-2xl shadow-rose-500/30">

@@ -126,9 +126,9 @@ export function DocumentsList({
     <>
       <Card>
         <CardContent className="p-0">
-          <div className="divide-y">
+          <div className="divide-y divide-border/70">
             {documents.map((doc) => (
-              <div key={doc.id} className="flex items-center justify-between gap-4 p-4">
+              <div key={doc.id} className="flex flex-col justify-between gap-4 px-6 py-4 sm:flex-row sm:items-center">
                 <div className="flex min-w-0 flex-1 items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500/10 to-violet-500/10 text-indigo-600 dark:text-indigo-400">
                     <FileText className="h-5 w-5" />
@@ -152,7 +152,7 @@ export function DocumentsList({
                     })()}
                   </div>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <Button
                     size="sm"
                     variant="ghost"

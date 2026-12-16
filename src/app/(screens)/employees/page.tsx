@@ -8,6 +8,7 @@ import { Plus, Building2, Briefcase, Users as UsersIcon } from "lucide-react";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmployeesList } from "./employees-list";
+import { BulkImportDialog } from "./bulk-import-dialog";
 import { UserRole } from "@prisma/client";
 
 type SearchParams = Promise<{
@@ -31,6 +32,8 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Se
   const isFiltered = !!(params.search?.trim() || (params.department && params.department !== "ALL"));
   const noun = isFiltered ? "matching" : "active";
 
+  const canBulkImport = user.role === UserRole.ADMIN || user.role === UserRole.MANAGER;
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -38,13 +41,18 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Se
         description={`${summary.totalEmployees} ${noun} employee${summary.totalEmployees === 1 ? "" : "s"} across ${summary.totalDepartments} department${summary.totalDepartments === 1 ? "" : "s"}`}
         icon={UsersIcon}
         actions={
-          user.role === UserRole.ADMIN ? (
-            <Button asChild className="bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/25 hover:from-indigo-700 hover:to-violet-700">
-              <Link href="/employees/new">
-                <Plus className="h-4 w-4" />
-                Add Employee
-              </Link>
-            </Button>
+          canBulkImport ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <BulkImportDialog />
+              {user.role === UserRole.ADMIN && (
+                <Button asChild className="bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/25 hover:from-indigo-700 hover:to-violet-700">
+                  <Link href="/employees/new">
+                    <Plus className="h-4 w-4" />
+                    Add Employee
+                  </Link>
+                </Button>
+              )}
+            </div>
           ) : null
         }
       />
@@ -80,12 +88,17 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Se
             <p className="text-sm text-muted-foreground">
               {isFiltered ? "Try a different search or department." : "Add your first employee to get started."}
             </p>
-            {user.role === UserRole.ADMIN && (
-              <Button asChild className="mt-2">
-                <Link href="/employees/new">
-                  <Plus className="h-4 w-4" /> Add Employee
-                </Link>
-              </Button>
+            {canBulkImport && (
+              <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+                <BulkImportDialog />
+                {user.role === UserRole.ADMIN && (
+                  <Button asChild>
+                    <Link href="/employees/new">
+                      <Plus className="h-4 w-4" /> Add Employee
+                    </Link>
+                  </Button>
+                )}
+              </div>
             )}
           </CardContent>
         </Card>

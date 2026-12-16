@@ -24,8 +24,8 @@ export function OrgChartFullscreen({
       <DialogContent
         className="left-0 top-0 max-w-none h-screen w-screen translate-x-0 translate-y-0 rounded-none border-0 p-0 sm:rounded-none"
       >
-        <div className="flex h-screen w-screen flex-col bg-slate-50 dark:bg-slate-950">
-          <header className="flex items-center justify-between gap-3 border-b bg-background/80 px-5 py-3 backdrop-blur">
+        <div className="flex h-screen w-screen flex-col bg-background/80 backdrop-blur-2xl">
+          <header className="glass-subtle flex items-center justify-between gap-3 border-b px-5 py-3">
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-sm">
                 <Building2 className="h-4 w-4" />
@@ -51,7 +51,7 @@ export function OrgChartFullscreen({
             </div>
           </header>
           <div className="flex-1 overflow-hidden p-4">
-            <div className="h-full w-full overflow-hidden rounded-xl border bg-card shadow-sm">
+            <div className="glass h-full w-full overflow-hidden rounded-2xl border">
               <OrgChartView tree={tree} />
             </div>
           </div>

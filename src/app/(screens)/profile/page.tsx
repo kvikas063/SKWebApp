@@ -47,7 +47,7 @@ function InfoRow({
   mono?: boolean;
 }) {
   return (
-    <div className="flex items-start gap-3 rounded-lg border bg-card/50 p-3">
+    <div className="glass-subtle flex items-start gap-3 rounded-xl border p-3">
       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500/10 to-violet-500/10 text-indigo-600 dark:text-indigo-400">
         <Icon className="h-4 w-4" />
       </div>

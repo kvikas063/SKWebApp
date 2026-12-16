@@ -108,7 +108,7 @@ export function NotificationsList({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1.5 rounded-lg border bg-card p-1 shadow-sm">
+        <div className="glass-subtle flex flex-wrap items-center gap-1.5 rounded-2xl border p-1.5">
           {FILTERS.map((f) => {
             const active = filter === f.key;
             return (
@@ -141,7 +141,7 @@ export function NotificationsList({
             type="button"
             onClick={handleMarkAll}
             disabled={pending}
-            className="inline-flex items-center gap-1.5 rounded-md border bg-card px-3 py-1.5 text-xs font-bold text-slate-900 shadow-sm transition-colors hover:bg-slate-100 disabled:opacity-50 dark:text-slate-100 dark:hover:bg-slate-800"
+            className="glass-subtle inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold text-slate-900 transition-colors hover:bg-white/75 disabled:opacity-50 dark:text-slate-100 dark:hover:bg-white/15"
           >
             <CheckCheck className="h-3.5 w-3.5" />
             Mark all as read
@@ -150,7 +150,7 @@ export function NotificationsList({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-card/50 py-16 text-center">
+        <div className="glass-subtle flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed py-16 text-center">
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-muted">
             {filter === "unread" ? <BellOff className="h-6 w-6 text-muted-foreground" /> : <Inbox className="h-6 w-6 text-muted-foreground" />}
           </div>
@@ -166,7 +166,7 @@ export function NotificationsList({
           </div>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
+        <div className="glass overflow-hidden rounded-2xl border">
           <ul className="divide-y divide-border">
             {filtered.map((n) => {
               const meta = TYPE_META[n.type] ?? TYPE_META.PAYRUN;

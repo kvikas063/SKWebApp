@@ -22,10 +22,10 @@ const data = useMemo(() => {
   if (finalized.length === 0) return null;
 
   return (
-    <div className="rounded-lg border bg-card p-4 space-y-2">
+    <div className="glass rounded-2xl border p-4 space-y-2">
       <div className="flex items-center justify-between">
         <h3 className="font-semibold text-sm">Salary Trend (Net Pay)</h3>
-        <select value={year} onChange={(e) => setYear(Number(e.target.value))} className="rounded-md border border-input bg-background px-2 py-1 text-xs">
+        <select value={year} onChange={(e) => setYear(Number(e.target.value))} className="glass-input rounded-lg border px-2 py-1 text-xs">
           {years.map((y) => <option key={y} value={y}>{y}</option>)}
         </select>
       </div>

@@ -149,7 +149,7 @@ export function PrintSummaryDialog({ payRunId }: { payRunId: string }) {
               Print
             </Button>
           </div>
-          <div className="flex-1 overflow-y-auto bg-muted p-6 print:bg-white print:p-0 print:overflow-visible">
+          <div className="flex-1 overflow-y-auto bg-slate-900/5 p-6 dark:bg-black/25 print:bg-white print:p-0 print:overflow-visible">
             {error ? (
               <p className="py-24 text-center text-sm text-destructive">{error}</p>
             ) : loading || !summary || !payRun ? (

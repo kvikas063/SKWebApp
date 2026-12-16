@@ -3,11 +3,13 @@ import { FileText } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { AmbientBackdrop } from "@/components/layout/ambient-backdrop";
 
 export default function TermsPage() {
   return (
-    <div className="flex min-h-screen flex-col">
-      <div className="space-y-6 px-4 pt-6">
+    <div className="relative flex min-h-screen flex-col">
+      <AmbientBackdrop />
+      <div className="mx-auto w-full max-w-5xl space-y-6 px-4 pb-10 pt-6 sm:px-6">
         <Link
           href="/login"
           className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
@@ -33,7 +35,7 @@ export default function TermsPage() {
           </CardContent>
         </Card>
       </div>
-      <footer className="mt-auto border-t bg-card/40 backdrop-blur-sm">
+      <footer className="glass-subtle mt-auto border-t">
         <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 px-4 py-2.5 text-xs text-muted-foreground sm:flex-row sm:px-6">
           <p>
             © {new Date().getFullYear()} <span className="font-semibold text-foreground/80">HRMS Suite</span>. All rights reserved.

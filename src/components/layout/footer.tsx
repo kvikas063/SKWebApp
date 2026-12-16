@@ -3,7 +3,7 @@ import { Building2, Shield } from "lucide-react";
 export function Footer({ companyName }: { companyName: string }) {
   const year = new Date().getFullYear();
   return (
-    <footer className="border-t bg-card/40 backdrop-blur-sm">
+    <footer className="glass-subtle border-t">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-2.5 text-xs text-muted-foreground sm:flex-row sm:px-6 lg:px-8">
         <div className="flex items-center gap-2">
           <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-sm">

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { UserRole } from "@prisma/client";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
@@ -11,11 +12,11 @@ export type SessionUser = {
   companyId?: string;
 };
 
-export async function getSessionUser(): Promise<SessionUser | null> {
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const session = await auth();
   if (!session?.user) return null;
   return session.user as SessionUser;
-}
+});
 
 export async function requireAuth(): Promise<SessionUser> {
   const user = await getSessionUser();
