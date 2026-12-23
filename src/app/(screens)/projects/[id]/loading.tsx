@@ -10,7 +10,7 @@ export default function ProjectDetailLoading() {
   return (
     <div className="space-y-6" aria-busy="true" aria-label="Loading project">
       {/* Header card */}
-      <div className="space-y-4 rounded-xl border bg-card p-6">
+      <div className="glass space-y-4 rounded-2xl border p-6">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-4">
             <Skeleton className="h-14 w-14 rounded-xl" />
@@ -38,7 +38,7 @@ export default function ProjectDetailLoading() {
         {/* Overview: summary charts */}
         <div className="grid gap-6 lg:grid-cols-2">
           {Array.from({ length: 2 }).map((_, i) => (
-            <div key={i} className="space-y-4 rounded-xl border bg-card p-6">
+            <div key={i} className="glass space-y-4 rounded-2xl border p-6">
               <Skeleton className="h-5 w-40" />
               <Skeleton className="h-40 w-full rounded-md" />
             </div>

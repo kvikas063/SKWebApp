@@ -95,7 +95,7 @@ export function DocumentPreviewDialog({
                     title={fileName}
                   />
                 ) : (
-                  <div className="rounded-lg border bg-card p-8 text-center">
+                  <div className="glass-subtle rounded-xl border p-8 text-center">
                     <p className="text-sm text-muted-foreground">Preview not available for this file type.</p>
                   </div>
                 )}

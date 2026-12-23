@@ -60,7 +60,7 @@ export function PayslipList({ slips }: { slips: Slip[] }) {
 
   return (
     <>
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
         <PayslipCompareButton slips={slips} />
         <TaxSummaryButton />
         <CumulativeDownloadButton slips={slips} />
@@ -92,7 +92,7 @@ export function PayslipList({ slips }: { slips: Slip[] }) {
                         {slip.deductionsJson.map((d) => (
                           <span
                             key={d.name}
-                            className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                            className="glass-subtle rounded-md border px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:text-slate-300"
                           >
                             {d.name}: {formatINR(d.amountPaise)}
                           </span>
@@ -114,7 +114,7 @@ export function PayslipList({ slips }: { slips: Slip[] }) {
       </div>
 
       {totalPages > 1 && (
-        <div className="flex flex-col items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 text-sm sm:flex-row">
+        <div className="glass flex flex-col items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-sm sm:flex-row">
           <p className="text-xs text-muted-foreground">
             Showing <span className="font-semibold text-foreground">{(page - 1) * PAGE_SIZE + 1}</span>–
             <span className="font-semibold text-foreground">{Math.min(page * PAGE_SIZE, slips.length)}</span> of{" "}

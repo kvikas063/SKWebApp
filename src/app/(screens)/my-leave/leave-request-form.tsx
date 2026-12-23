@@ -86,7 +86,7 @@ export function LeaveRequestForm({ employeeId }: { employeeId: string }) {
           <div className="space-y-2">
             <Label htmlFor="leaveType">Leave Type</Label>
             <div className="relative">
-              <select id="leaveType" name="leaveType" className="flex h-10 w-full appearance-none rounded-md border border-input bg-background px-3 py-2 pr-10 text-sm" required>
+              <select id="leaveType" name="leaveType" className="glass-input flex h-10 w-full appearance-none rounded-xl border px-3 py-2 pr-10 text-sm" required>
                 <option value="CASUAL">Casual</option>
                 <option value="EARNED">Earned</option>
                 <option value="SICK">Sick</option>
@@ -97,7 +97,7 @@ export function LeaveRequestForm({ employeeId }: { employeeId: string }) {
           <div className="space-y-2">
             <Label htmlFor="dayType">Day Type</Label>
             <div className="relative">
-              <select id="dayType" name="dayType" className="flex h-10 w-full appearance-none rounded-md border border-input bg-background px-3 py-2 pr-10 text-sm">
+              <select id="dayType" name="dayType" className="glass-input flex h-10 w-full appearance-none rounded-xl border px-3 py-2 pr-10 text-sm">
                 <option value="FULL">Full Day</option>
                 <option value="HALF">Half Day</option>
               </select>

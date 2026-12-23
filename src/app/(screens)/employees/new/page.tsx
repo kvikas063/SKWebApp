@@ -128,7 +128,7 @@ export default function NewEmployeePage() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="employeeType">Employee Type</Label>
-                  <select id="employeeType" name="employeeType" className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" required>
+                  <select id="employeeType" name="employeeType" className="glass-input flex h-10 w-full rounded-xl border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" required>
                     <option value="REGULAR">Regular</option>
                     <option value="PART_TIME">Part Time</option>
                     <option value="PROBATION">Probation</option>
@@ -137,7 +137,7 @@ export default function NewEmployeePage() {
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="taxRegime">Tax Regime</Label>
-                  <select id="taxRegime" name="taxRegime" className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" required>
+                  <select id="taxRegime" name="taxRegime" className="glass-input flex h-10 w-full rounded-xl border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" required>
                     <option value="NEW">New Regime</option>
                     <option value="OLD">Old Regime</option>
                   </select>

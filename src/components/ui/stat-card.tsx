@@ -79,7 +79,7 @@ export function StatCard({
   );
 
   const baseClass = cn(
-    "group relative block overflow-hidden rounded-2xl border bg-card p-5 shadow-sm transition-all duration-200 ease-out hover:-translate-y-px hover:border-indigo-300 hover:shadow-md dark:hover:border-indigo-700",
+    "glass group relative block overflow-hidden rounded-2xl border p-5 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-indigo-400/60 hover:shadow-xl dark:hover:border-indigo-400/40",
     className
   );
 

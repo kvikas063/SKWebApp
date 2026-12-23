@@ -13,8 +13,10 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
   await requireAuth();
   const params = await searchParams;
   const mine = params.mine === "true" || params.mine === "1";
-  const projects = await getProjects({ status: params.status, mine });
-  const employees = await getProjectEmployees();
+  const [projects, employees] = await Promise.all([
+    getProjects({ status: params.status, mine }),
+    getProjectEmployees(),
+  ]);
 
   const total = projects.length;
   const inProgress = projects.filter((p) => p.status === "IN_PROGRESS").length;

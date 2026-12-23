@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   LayoutDashboard,
   Users,
@@ -36,7 +36,6 @@ type PageLoadingHandlers = { start: () => void; done: () => void };
 const adminNav = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/projects", label: "Projects", icon: FolderKanban },
-  { href: "/projects?mine=true", label: "My Projects", icon: FolderKanban },
   { href: "/employees", label: "Employees", icon: Users },
   { href: "/org-chart", label: "Org Chart", icon: Network },
   { href: "/attendance", label: "Attendance", icon: Clock },
@@ -90,7 +89,6 @@ function getInitials(name: string) {
 
 export function Sidebar({ userName, userRole, userEmail }: SidebarProps) {
   const pathname = usePathname();
-  const router = useRouter();
   const searchParams = useSearchParams();
   const isMine = searchParams.get("mine") === "true";
   const nav =
@@ -123,17 +121,17 @@ export function Sidebar({ userName, userRole, userEmail }: SidebarProps) {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  function handleNavClick(href: string) {
+  function handleNavClick(href: string, active: boolean) {
+    if (active) return;
     setNavigatingTo(href);
     const loader = (window as unknown as { __pageLoading?: PageLoadingHandlers }).__pageLoading;
     if (loader) loader.start();
-    router.push(href);
   }
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true);
-  }, []);
+    setNavigatingTo(null);
+  }, [pathname, isMine]);
 
   useEffect(() => {
     function onClick(e: MouseEvent) {
@@ -158,7 +156,7 @@ export function Sidebar({ userName, userRole, userEmail }: SidebarProps) {
   return (
     <aside
       className={cn(
-        "flex h-full shrink-0 flex-col bg-[var(--sidebar-bg)] text-[var(--sidebar-fg)] transition-all duration-300 ease-out",
+        "relative z-20 flex h-full shrink-0 flex-col border-r bg-[var(--sidebar-bg)] text-[var(--sidebar-fg)] backdrop-blur-xl backdrop-saturate-150 shadow-[var(--glass-shadow)] transition-all duration-300 ease-out",
         collapsed ? "w-20" : "w-72"
       )}
       style={{ borderColor: "var(--sidebar-border)" }}
@@ -207,18 +205,18 @@ export function Sidebar({ userName, userRole, userEmail }: SidebarProps) {
             : (pathname === item.href || pathname.startsWith(item.href + "/"));
           const isNavigating = navigatingTo === item.href;
           return (
-            <button
+            <Link
               key={item.href}
-              type="button"
-              onClick={() => handleNavClick(item.href)}
-              disabled={isNavigating}
+              href={item.href}
+              prefetch
+              onClick={() => handleNavClick(item.href, active)}
               title={collapsed ? item.label : undefined}
               className={cn(
                 "group relative flex items-center gap-3 rounded-xl px-3 py-3 text-[15px] transition-all duration-200 ease-out text-left w-full",
                 active
                   ? "bg-gradient-to-r from-indigo-500/20 to-violet-500/15 text-[var(--sidebar-strong)] font-bold shadow-sm ring-1 ring-inset ring-indigo-500/20"
                   : "font-medium text-[var(--sidebar-fg)] hover:bg-[var(--sidebar-hover)] hover:text-[var(--sidebar-strong)] hover:-translate-x-0.5",
-                isNavigating && "opacity-70 cursor-wait",
+                isNavigating && !active && "opacity-75",
                 collapsed && "justify-center px-0"
               )}
             >
@@ -236,7 +234,7 @@ export function Sidebar({ userName, userRole, userEmail }: SidebarProps) {
                 <span className="flex-1 tracking-tight">{item.label}</span>
               )}
               {active && !collapsed && <ChevronRight className="h-4 w-4 text-indigo-600 dark:text-indigo-300" strokeWidth={3} />}
-            </button>
+            </Link>
           );
         })}
       </nav>
@@ -246,11 +244,10 @@ export function Sidebar({ userName, userRole, userEmail }: SidebarProps) {
           <div
             role="menu"
             className={cn(
-              "absolute top-auto bottom-full left-3 right-3 z-50 mb-2 origin-bottom overflow-hidden rounded-lg border shadow-2xl backdrop-blur animate-sidebar-menu",
+              "glass-strong absolute top-auto bottom-full left-3 right-3 z-50 mb-2 origin-bottom overflow-hidden rounded-xl border shadow-2xl animate-sidebar-menu",
               collapsed ? "left-1/2 -translate-x-1/2" : "left-3 right-3"
             )}
             style={{
-              background: "var(--sidebar-menu-bg)",
               borderColor: "var(--sidebar-border)",
             }}
           >

@@ -38,12 +38,12 @@ export function ProjectSummary({ project }: { project: { tasks: ProjectTaskWithR
         </CardHeader>
         <CardContent>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-md border p-4">
+            <div className="glass-subtle rounded-xl border p-4">
               <p className="text-xs text-muted-foreground">Task Completion</p>
               <p className="mt-1 text-2xl font-bold">{totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0}%</p>
               <Progress value={totalTasks > 0 ? (completedTasks / totalTasks) * 100 : 0} className="mt-2 h-2" />
             </div>
-            <div className="rounded-md border p-4">
+            <div className="glass-subtle rounded-xl border p-4">
               <p className="text-xs text-muted-foreground">Milestone Progress</p>
               <p className="mt-1 text-2xl font-bold">
                 {project.milestones.length > 0
@@ -55,12 +55,12 @@ export function ProjectSummary({ project }: { project: { tasks: ProjectTaskWithR
                 className="mt-2 h-2"
               />
             </div>
-            <div className="rounded-md border p-4">
+            <div className="glass-subtle rounded-xl border p-4">
               <p className="text-xs text-muted-foreground">Estimated Hours</p>
               <p className="mt-1 text-2xl font-bold">{totalEstimated.toFixed(0)}h</p>
               <p className="mt-1 text-xs text-muted-foreground">Actual: {totalActual.toFixed(0)}h</p>
             </div>
-            <div className="rounded-md border p-4">
+            <div className="glass-subtle rounded-xl border p-4">
               <p className="text-xs text-muted-foreground">Blocked Tasks</p>
               <p className="mt-1 text-2xl font-bold" style={{ color: blockedTasks > 0 ? "#ef4444" : "#10b981" }}>
                 {blockedTasks}

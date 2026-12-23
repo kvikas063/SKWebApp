@@ -88,7 +88,7 @@ export default async function ReportsPage() {
   
   let managerReportIds: string[] | undefined;
   if (user.role === UserRole.MANAGER) {
-    const me = await prisma.employee.findFirst({ where: { userId: user.id } });
+    const me = await prisma.employee.findFirst({ where: { userId: user.id }, select: { id: true } });
     if (me) {
       const reports = await prisma.employee.findMany({
         where: { managerId: me.id, isActive: true },
@@ -97,24 +97,32 @@ export default async function ReportsPage() {
       managerReportIds = reports.map((r) => r.id);
     }
   }
-  
-  const employeeCount = company
-    ? await prisma.employee.count({ where: { companyId: company.id, isActive: true } })
-    : 0;
 
-  const payRuns = company
-    ? await prisma.payRun.findMany({
-        where: { companyId: company.id, status: "FINALIZED" },
-        orderBy: [{ year: "desc" }, { month: "desc" }],
-        take: 12,
-        include: {
-          paySlips: {
-            where: managerReportIds && managerReportIds.length > 0 ? { employeeId: { in: managerReportIds } } : undefined,
-            include: { employee: { select: { department: true } } },
+  const [employees, payRuns] = company
+    ? await Promise.all([
+        prisma.employee.findMany({
+          where: {
+            companyId: company.id,
+            isActive: true,
+            ...(managerReportIds && managerReportIds.length > 0 ? { id: { in: managerReportIds } } : {}),
           },
-        },
-      })
-    : [];
+          select: { id: true, department: true },
+        }),
+        prisma.payRun.findMany({
+          where: { companyId: company.id, status: "FINALIZED" },
+          orderBy: [{ year: "desc" }, { month: "desc" }],
+          take: 12,
+          include: {
+            paySlips: {
+              where: managerReportIds && managerReportIds.length > 0 ? { employeeId: { in: managerReportIds } } : undefined,
+              include: { employee: { select: { department: true } } },
+            },
+          },
+        }),
+      ])
+    : [[], []];
+
+  const employeeCount = employees.length;
 
   const usingMock = payRuns.length === 0;
   const mock = usingMock ? generateMockReport(company?.name || "Your Company", employeeCount) : null;
@@ -139,14 +147,6 @@ export default async function ReportsPage() {
   if (!mock && payRuns.length > 0) {
     const map = new Map<string, { headcount: Set<string>; monthlyCost: number }>();
     const latest = payRuns[0];
-    const employees = await prisma.employee.findMany({
-      where: {
-        companyId: company!.id,
-        isActive: true,
-        ...(managerReportIds && managerReportIds.length > 0 ? { id: { in: managerReportIds } } : {}),
-      },
-      select: { id: true, department: true },
-    });
     for (const e of employees) {
       const dept = e.department || "Unassigned";
       if (!map.has(dept)) map.set(dept, { headcount: new Set(), monthlyCost: 0 });

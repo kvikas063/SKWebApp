@@ -85,13 +85,13 @@ export function CumulativeDownloadButton({ slips }: { slips: { payRun: { year: n
                 <p className="text-sm font-medium mb-2">From</p>
                 <div className="flex gap-4">
                   <div className="relative flex-1">
-                    <select value={fromYear} onChange={(e) => { setFromYear(Number(e.target.value)); reset(); }} className="w-full appearance-none rounded-md border border-input bg-background px-3 py-2 pr-10 text-sm">
+                    <select value={fromYear} onChange={(e) => { setFromYear(Number(e.target.value)); reset(); }} className="glass-input w-full appearance-none rounded-xl border px-3 py-2 pr-10 text-sm">
                       {years.map((y) => <option key={y} value={y}>{y}</option>)}
                     </select>
                     <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   </div>
                   <div className="relative flex-1">
-                    <select value={fromMonth} onChange={(e) => { setFromMonth(Number(e.target.value)); reset(); }} className="w-full appearance-none rounded-md border border-input bg-background px-3 py-2 pr-10 text-sm">
+                    <select value={fromMonth} onChange={(e) => { setFromMonth(Number(e.target.value)); reset(); }} className="glass-input w-full appearance-none rounded-xl border px-3 py-2 pr-10 text-sm">
                       {months.map((m) => <option key={m} value={m}>{getMonthName(m)}</option>)}
                     </select>
                     <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -102,13 +102,13 @@ export function CumulativeDownloadButton({ slips }: { slips: { payRun: { year: n
                 <p className="text-sm font-medium mb-2">To</p>
                 <div className="flex gap-4">
                   <div className="relative flex-1">
-                    <select value={toYear} onChange={(e) => { setToYear(Number(e.target.value)); reset(); }} className="w-full appearance-none rounded-md border border-input bg-background px-3 py-2 pr-10 text-sm">
+                    <select value={toYear} onChange={(e) => { setToYear(Number(e.target.value)); reset(); }} className="glass-input w-full appearance-none rounded-xl border px-3 py-2 pr-10 text-sm">
                       {years.map((y) => <option key={y} value={y}>{y}</option>)}
                     </select>
                     <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   </div>
                   <div className="relative flex-1">
-                    <select value={toMonth} onChange={(e) => { setToMonth(Number(e.target.value)); reset(); }} className="w-full appearance-none rounded-md border border-input bg-background px-3 py-2 pr-10 text-sm">
+                    <select value={toMonth} onChange={(e) => { setToMonth(Number(e.target.value)); reset(); }} className="glass-input w-full appearance-none rounded-xl border px-3 py-2 pr-10 text-sm">
                       {months.map((m) => <option key={m} value={m}>{getMonthName(m)}</option>)}
                     </select>
                     <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -127,12 +127,12 @@ export function CumulativeDownloadButton({ slips }: { slips: { payRun: { year: n
             {previewSlips && (
               <div className="space-y-3">
                 {previewSlips.length === 0 ? (
-                  <div className="rounded-lg border bg-card p-6 text-center text-muted-foreground">
+                  <div className="glass-subtle rounded-xl border p-6 text-center text-muted-foreground">
                     No finalized payslips in this range.
                   </div>
                 ) : (
                   <>
-                    <div className="rounded-lg border bg-card overflow-hidden overflow-y-auto max-h-[40vh]">
+                    <div className="glass rounded-xl border overflow-hidden overflow-y-auto max-h-[40vh]">
                       <table className="w-full text-sm">
                         <thead className="bg-muted/50">
                           <tr>

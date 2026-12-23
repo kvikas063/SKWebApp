@@ -55,7 +55,7 @@ export function ReportPreviewDialog({ projectId, projectLabel, children }: Repor
         onOpenAutoFocus={(e) => e.preventDefault()}
       >
         <div className="flex max-h-[90vh] flex-col">
-          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-muted/50 px-6 py-4">
+          <div className="glass-subtle flex shrink-0 items-center justify-between gap-3 border-b pl-6 pr-14 py-4">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-md bg-muted text-muted-foreground">
                 <FileText className="h-5 w-5" />
@@ -75,7 +75,7 @@ export function ReportPreviewDialog({ projectId, projectLabel, children }: Repor
               Download PDF
             </Button>
           </div>
-          <div className="flex-1 overflow-y-auto bg-muted p-6">
+          <div className="flex-1 overflow-y-auto bg-slate-900/5 p-6 dark:bg-black/25">
             {loading ? (
               <div className="flex h-[70vh] items-center justify-center">
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />

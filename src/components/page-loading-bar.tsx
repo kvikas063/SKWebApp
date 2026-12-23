@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Loader2 } from "lucide-react";
 
 // Upper bound on how long the overlay stays up after a nav click. The real
 // dismissal happens earlier via __pageReady (HydrationReporter) once the new
@@ -88,15 +87,10 @@ export function PageLoadingBar() {
 
   return (
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-background/90 backdrop-blur-sm"
-      style={{ pointerEvents: "none" }}
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[9999] h-1 overflow-hidden bg-indigo-500/10"
     >
-      <div className="flex flex-col items-center gap-3">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-2xl shadow-indigo-500/40">
-          <Loader2 className="h-7 w-7 animate-spin text-white" strokeWidth={2.5} />
-        </div>
-        <p className="text-sm font-medium text-muted-foreground">Loading...</p>
-      </div>
+      <div className="shimmer h-full w-full bg-gradient-to-r from-indigo-500 via-violet-500 to-indigo-500 bg-[length:200%_100%] shadow-[0_0_10px_rgba(99,102,241,0.65)]" />
     </div>
   );
 }

@@ -67,7 +67,7 @@ export default async function LeavePage() {
               )}
             </CardTitle>
             {pending.length > 5 && (
-              <Button asChild variant="ghost" size="sm" className="text-indigo-600 hover:text-indigo-700">
+              <Button asChild variant="ghost" size="sm" className="text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300">
                 <Link href="/leave/requests">
                   View all ({pending.length})
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -88,7 +88,7 @@ export default async function LeavePage() {
           ) : (
             <div className="space-y-3">
               {pendingPreview.map((req) => (
-                <div key={req.id} className="flex items-center justify-between rounded-lg border p-4 transition-colors hover:bg-muted/50">
+                <div key={req.id} className="glass-subtle flex flex-col justify-between gap-3 rounded-xl border p-4 transition-colors hover:bg-white/60 sm:flex-row sm:items-center dark:hover:bg-white/[0.06]">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <p className="font-semibold">
@@ -105,7 +105,11 @@ export default async function LeavePage() {
                     </p>
                     {req.reason && <p className="mt-1.5 text-sm">{req.reason}</p>}
                   </div>
-                  <LeaveReviewButtons requestId={req.id} />
+                  <LeaveReviewButtons
+                    requestId={req.id}
+                    employeeName={`${req.employee.firstName} ${req.employee.lastName}`}
+                    leaveSummary={`${req.leaveType} · ${req.days} day(s) · ${formatDate(req.startDate)} – ${formatDate(req.endDate)}`}
+                  />
                 </div>
               ))}
             </div>
@@ -127,7 +131,7 @@ export default async function LeavePage() {
             ) : (
               <div className="space-y-2">
                 {policies.map((p) => (
-                  <div key={p.id} className="flex items-center justify-between rounded-md border p-3">
+                  <div key={p.id} className="glass-subtle flex items-center justify-between rounded-xl border p-3.5">
                     <div className="flex items-center gap-2">
                       <Badge variant="secondary">{p.employeeType.replace("_", " ")}</Badge>
                       <span className="text-sm font-medium">{p.leaveType}</span>
@@ -153,7 +157,7 @@ export default async function LeavePage() {
             ) : (
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {holidays.map((h) => (
-                <div key={h.id} className="flex items-center justify-between rounded-md border p-3">
+                <div key={h.id} className="glass-subtle flex items-center justify-between rounded-xl border p-3.5">
                   <span className="text-sm font-medium">{h.name}</span>
                   <div className="text-right">
                     <div className="text-xl font-bold text-foreground leading-none">

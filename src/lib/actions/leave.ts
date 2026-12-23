@@ -419,6 +419,11 @@ export async function reviewLeaveRequest(
   note?: string
 ) {
   const user = await requireAdmin();
+  const trimmedNote = note?.trim() || undefined;
+  if (decision === "REJECTED" && (!trimmedNote || trimmedNote.length < 3)) {
+    throw new Error("Please provide a rejection reason (at least 3 characters).");
+  }
+
   const request = await prisma.leaveRequest.findUnique({
     where: { id },
     include: { employee: true },
@@ -433,7 +438,7 @@ export async function reviewLeaveRequest(
       status: decision,
       reviewedBy: user.id,
       reviewedAt: new Date(),
-      reviewNote: note,
+      reviewNote: trimmedNote,
     },
   });
 
@@ -479,7 +484,7 @@ export async function reviewLeaveRequest(
         endDate: formatDate(request.endDate),
         days: String(request.days),
         reviewer: user.name || "HR",
-        note: note || "",
+        note: trimmedNote || "",
         company: employeeWithUser.company?.name || "Your Company",
       },
     }).catch((e) => console.error("[leave-review] email failed:", e));
@@ -494,7 +499,7 @@ export async function reviewLeaveRequest(
       title: decision === "APPROVED" ? "Leave approved" : "Leave rejected",
       body: decision === "APPROVED"
         ? `Your ${request.leaveType.toLowerCase()} leave for ${formatDate(request.startDate)} – ${formatDate(request.endDate)} (${request.days}d) was approved.`
-        : `Your ${request.leaveType.toLowerCase()} leave for ${formatDate(request.startDate)} – ${formatDate(request.endDate)} was rejected.${note ? ` Note: ${note}` : ""}`,
+        : `Your ${request.leaveType.toLowerCase()} leave for ${formatDate(request.startDate)} – ${formatDate(request.endDate)} was rejected.${trimmedNote ? ` Reason: ${trimmedNote}` : ""}`,
       href: "/my-leave",
     }).catch((e) => console.error("[leave-review] notification failed:", e));
   }

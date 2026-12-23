@@ -1,4 +1,4 @@
-import { getAdminDashboard, getEmployeeDashboard, getHolidaysForDashboard, getAnnouncementsForDashboard } from "@/lib/actions/dashboard";
+import { getAdminDashboard, getEmployeeDashboard, getAnnouncementsForDashboard } from "@/lib/actions/dashboard";
 import { requireAuth } from "@/lib/rbac";
 import { StatCard } from "@/components/ui/stat-card";
 import { AreaChart, BarChart, DonutChart } from "@/components/ui/charts";
@@ -46,8 +46,8 @@ import {
 import Link from "next/link";
 
 const statusColors: Record<string, string> = {
-  PENDING: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-100",
-  APPROVED: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100",
+  PENDING: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300",
+  APPROVED: "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300",
   REJECTED: "border-transparent bg-destructive text-destructive-foreground",
   CANCELLED: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200",
   DRAFT: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200",
@@ -372,7 +372,7 @@ function AdminDashboard({
             <CardTitle className="flex items-center gap-2">
               <FileText className="h-4 w-4" />
               Pending Leaves
-              <span className="text-xs font-bold" style={{ color: "#0746ad" }}>
+              <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300">
                 ({data.pendingLeaves})
               </span>
             </CardTitle>
@@ -383,7 +383,7 @@ function AdminDashboard({
             ) : (
               <div className="space-y-3">
                 {data.pendingLeaveReqs.map((req) => (
-                  <div key={req.id} className="flex items-center justify-between rounded-xl border p-3">
+                  <div key={req.id} className="glass-subtle flex items-center justify-between rounded-xl border p-3.5">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">
                         {req.employee.firstName} {req.employee.lastName}
@@ -435,12 +435,12 @@ function AdminDashboard({
                 return (
                   <li
                     key={log.id}
-                    className="group relative flex gap-4 px-6 py-4 transition-colors duration-200 ease-out hover:bg-slate-50/60 dark:hover:bg-slate-900/30"
+                    className="group relative flex gap-4 px-6 py-4 transition-colors duration-200 ease-out hover:bg-white/40 dark:hover:bg-white/[0.04]"
                   >
                     {!isLast && (
                       <span
                         aria-hidden
-                        className="absolute left-[2.6rem] top-12 h-[calc(100%-2.75rem)] w-px bg-gradient-to-b from-slate-200 to-transparent dark:from-slate-800"
+                        className="absolute left-[3rem] top-12 h-[calc(100%-2.75rem)] w-px bg-gradient-to-b from-slate-300/80 to-transparent dark:from-slate-700/80"
                       />
                     )}
                     <div className="relative shrink-0">
@@ -458,7 +458,7 @@ function AdminDashboard({
                         <span className="text-sm text-muted-foreground">
                           {actionPreposition(log.action)}
                         </span>
-                        <span className="inline-flex items-center rounded-md border border-slate-300 bg-slate-50 px-1.5 py-0.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                        <span className="glass-subtle inline-flex items-center rounded-md border px-1.5 py-0.5 text-xs font-medium text-slate-700 dark:text-slate-200">
                           {formatEntityType(log.entityType)}
                         </span>
                       </div>
@@ -621,7 +621,7 @@ function EmployeeDashboard({
             ) : (
               <div className="space-y-3">
                 {data.recentLeaves.map((req) => (
-                  <div key={req.id} className="flex items-center justify-between rounded-lg border p-3">
+                  <div key={req.id} className="glass-subtle flex items-center justify-between rounded-xl border p-3.5">
                     <div className="min-w-0">
                       <p className="text-sm font-medium capitalize">{req.leaveType.toLowerCase()}</p>
                       <p className="text-xs text-muted-foreground">
@@ -645,9 +645,8 @@ export default async function DashboardPage() {
   const isAdmin = user.role === "ADMIN" || user.role === "MANAGER";
 
   if (isAdmin) {
-    const [data, , announcements] = await Promise.all([
+    const [data, announcements] = await Promise.all([
       getAdminDashboard(user.companyId!),
-      user.companyId ? getHolidaysForDashboard(user.companyId) : Promise.resolve([]),
       user.companyId ? getAnnouncementsForDashboard(user.companyId, "ADMIN") : Promise.resolve([]),
     ]);
     return <AdminDashboard data={data} announcements={announcements} />;
@@ -670,7 +669,7 @@ function AnnouncementBanner({
       {items.slice(0, 2).map((a) => (
         <div
           key={a.id}
-          className="flex items-start gap-3 rounded-lg border border-indigo-200/30 bg-gradient-to-r from-indigo-50/30 via-violet-50/15 to-pink-50/15 px-4 py-3 text-sm dark:border-indigo-900/50 dark:from-indigo-950/30 dark:via-violet-950/20 dark:to-pink-950/20"
+          className="flex items-start gap-3 rounded-2xl border border-indigo-200/50 bg-gradient-to-r from-indigo-50/60 via-violet-50/40 to-pink-50/30 px-5 py-3.5 text-sm backdrop-blur-md dark:border-indigo-900/50 dark:from-indigo-950/35 dark:via-violet-950/25 dark:to-pink-950/25"
         >
           <Megaphone className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
           <div className="min-w-0 flex-1">
@@ -701,7 +700,7 @@ function ProfileCompletenessBanner({
   return (
     <Link
       href="/profile/edit"
-      className="group flex items-start gap-3 rounded-lg border border-amber-300 bg-gradient-to-r from-amber-50 via-orange-50/60 to-rose-50/40 px-4 py-3 text-sm transition-all hover:border-amber-400 hover:shadow-md hover:shadow-amber-500/10 dark:border-amber-900/50 dark:from-amber-950/30 dark:via-orange-950/20 dark:to-rose-950/20"
+      className="group flex items-start gap-3 rounded-2xl border border-amber-300/70 bg-gradient-to-r from-amber-50/80 via-orange-50/60 to-rose-50/40 px-5 py-4 text-sm backdrop-blur-md transition-all hover:border-amber-400 hover:shadow-md hover:shadow-amber-500/10 dark:border-amber-900/50 dark:from-amber-950/35 dark:via-orange-950/25 dark:to-rose-950/25"
     >
       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-md shadow-amber-500/30">
         <UserCircle2 className="h-4.5 w-4.5" />
@@ -712,8 +711,7 @@ function ProfileCompletenessBanner({
             Complete your profile ({filled}/{total} done)
           </p>
           <span
-            className="inline-flex items-center gap-1 text-xs font-semibold group-hover:underline dark:text-purple-300 dark:group-hover:text-purple-200"
-            style={{ color: "#3b0764" }}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-purple-950 group-hover:underline dark:text-purple-300 dark:group-hover:text-purple-200"
           >
             Update now
             <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />

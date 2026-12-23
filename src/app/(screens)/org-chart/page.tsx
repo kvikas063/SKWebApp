@@ -11,17 +11,21 @@ export default async function OrgChartPage() {
   if (!company) return null;
 
   const tree = await getOrgChart(company.id);
-  const employeeCount = await prisma.employee.count({ where: { companyId: company.id, isActive: true } });
-  const managerCount = await prisma.employee.count({
-    where: {
-      companyId: company.id,
-      isActive: true,
-      directReports: { some: {} },
-    },
-  });
-  const departments = new Set(
-    (await prisma.employee.findMany({ where: { companyId: company.id, isActive: true }, select: { department: true } })).map((e) => e.department).filter(Boolean)
-  );
+
+  // Derive counts from the already-fetched tree instead of 3 extra DB queries.
+  let employeeCount = 0;
+  let managerCount = 0;
+  const departments = new Set<string>();
+  const stack = [...tree];
+  while (stack.length > 0) {
+    const node = stack.pop()!;
+    if (node.isActive) {
+      employeeCount += 1;
+      if (node.reports.length > 0) managerCount += 1;
+      if (node.department) departments.add(node.department);
+    }
+    for (const child of node.reports) stack.push(child);
+  }
 
   return (
     <div className="space-y-6">
@@ -34,7 +38,7 @@ export default async function OrgChartPage() {
       <div className="grid gap-4 sm:grid-cols-3">
         <Link
           href="/org-chart/list?tab=employees"
-          className="group rounded-xl border bg-card p-4 transition-all hover:border-indigo-300 hover:shadow-md dark:hover:border-indigo-700"
+          className="glass group rounded-2xl border p-4 transition-all hover:-translate-y-0.5 hover:border-indigo-400/60 hover:shadow-xl dark:hover:border-indigo-400/40"
         >
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-sm">
@@ -49,7 +53,7 @@ export default async function OrgChartPage() {
         </Link>
         <Link
           href="/org-chart/list?tab=managers"
-          className="group rounded-xl border bg-card p-4 transition-all hover:border-amber-300 hover:shadow-md dark:hover:border-amber-700"
+          className="glass group rounded-2xl border p-4 transition-all hover:-translate-y-0.5 hover:border-amber-400/60 hover:shadow-xl dark:hover:border-amber-400/40"
         >
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-sm">
@@ -64,7 +68,7 @@ export default async function OrgChartPage() {
         </Link>
         <Link
           href="/org-chart/list?tab=departments"
-          className="group rounded-xl border bg-card p-4 transition-all hover:border-emerald-300 hover:shadow-md dark:hover:border-emerald-700"
+          className="glass group rounded-2xl border p-4 transition-all hover:-translate-y-0.5 hover:border-emerald-400/60 hover:shadow-xl dark:hover:border-emerald-400/40"
         >
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-sm">

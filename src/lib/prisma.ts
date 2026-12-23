@@ -21,8 +21,9 @@ function getPoolConfig(): PoolConfig {
     url.startsWith("prisma+postgres://") ||
     url.includes("pooled.db.prisma.io");
   if (isPooled) return { connectionString: url };
-  // Local dev: cap the pool so one process can't exhaust the dev Postgres.
-  return { connectionString: url, max: 1, idleTimeoutMillis: 10000 };
+  // Local dev: allow enough pooled connections for Promise.all server renders
+  // without exhausting Postgres's connection limit.
+  return { connectionString: url, max: 5, idleTimeoutMillis: 15000 };
 }
 
 // Lazily create the client on first use. Importing this module must never
@@ -34,6 +35,10 @@ let client: PrismaClient | null = null;
 
 function getClient(): PrismaClient {
   if (client) return client;
+  if (globalForPrisma.prisma) {
+    client = globalForPrisma.prisma;
+    return client;
+  }
   const adapter = new PrismaPg(getPoolConfig());
   client = new PrismaClient({
     log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],

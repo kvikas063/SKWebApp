@@ -52,7 +52,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: Sear
       </div>
 
       {years.length > 1 && (
-        <div className="inline-flex items-center gap-1 rounded-lg border border-border bg-card p-1 shadow-sm">
+        <div className="glass-subtle inline-flex items-center gap-1 rounded-2xl border p-1.5">
           <span className="flex items-center gap-1.5 px-2 text-xs font-semibold text-muted-foreground">
             <Filter className="h-3.5 w-3.5" />
             Year:
@@ -119,7 +119,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: Sear
             <Link
               key={run.id}
               href={`/payroll/${run.id}`}
-              className="group flex items-center justify-between rounded-xl border bg-card p-4 transition-all hover:border-indigo-200 hover:bg-gradient-to-r hover:from-indigo-50/50 hover:to-violet-50/50 hover:shadow-md dark:hover:border-indigo-900 dark:hover:from-indigo-950/20 dark:hover:to-violet-950/20"
+              className="glass group flex items-center justify-between rounded-2xl border p-4 transition-all hover:-translate-y-0.5 hover:border-indigo-400/60 hover:shadow-xl dark:hover:border-indigo-400/40"
             >
               <div className="flex items-center gap-4">
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500/10 to-violet-500/10 text-indigo-600 dark:text-indigo-400">

@@ -56,7 +56,7 @@ export function TaxSummaryButton() {
                 <select
                   value={year}
                   onChange={(e) => { setYear(Number(e.target.value)); }}
-                  className="appearance-none rounded-md border border-input bg-background px-3 py-2 pr-10 text-sm"
+                  className="glass-input appearance-none rounded-xl border px-3 py-2 pr-10 text-sm"
                 >
                   {years.map((y) => <option key={y} value={y}>{y}</option>)}
                 </select>
@@ -76,21 +76,21 @@ export function TaxSummaryButton() {
             {!loading && summary && (
               <>
                 <div className="grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-lg border bg-card p-3">
+                  <div className="glass-subtle rounded-xl border p-3">
                     <p className="text-xs text-muted-foreground">YTD Gross Earnings</p>
                     <p className="text-lg font-bold text-emerald-600">{formatINR(summary.totals.grossPaise)}</p>
                   </div>
-                  <div className="rounded-lg border bg-card p-3">
+                  <div className="glass-subtle rounded-xl border p-3">
                     <p className="text-xs text-muted-foreground">YTD Deductions</p>
                     <p className="text-lg font-bold text-rose-600">{formatINR(summary.totals.deductionsPaise)}</p>
                   </div>
-                  <div className="rounded-lg border bg-card p-3">
+                  <div className="glass-subtle rounded-xl border p-3">
                     <p className="text-xs text-muted-foreground">YTD Net Pay</p>
                     <p className="text-lg font-bold text-indigo-600">{formatINR(summary.totals.netPaise)}</p>
                   </div>
                 </div>
 
-                <div className="rounded-lg border bg-card p-4 space-y-2">
+                <div className="glass-subtle rounded-xl border p-4 space-y-2">
                   <h3 className="font-semibold text-sm">Statutory Contributions (YTD)</h3>
                   <div className="grid grid-cols-2 gap-2 text-sm">
                     <div className="flex justify-between"><span className="text-muted-foreground">PF (Employee)</span><span className="font-medium">{formatINR(summary.totals.pfEmployeePaise)}</span></div>
@@ -101,7 +101,7 @@ export function TaxSummaryButton() {
                 </div>
 
                 {summary.months.length > 0 && (
-                  <div className="rounded-lg border bg-card overflow-hidden">
+                  <div className="glass rounded-xl border overflow-hidden">
                     <table className="w-full text-sm">
                       <thead className="bg-muted/50">
                         <tr>
@@ -137,7 +137,7 @@ export function TaxSummaryButton() {
                 )}
 
                 {summary.months.length === 0 && (
-                  <div className="rounded-lg border bg-card p-8 text-center text-muted-foreground">
+                  <div className="glass-subtle rounded-xl border p-8 text-center text-muted-foreground">
                     No finalized payslips for {year}.
                   </div>
                 )}

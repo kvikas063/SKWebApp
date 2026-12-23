@@ -5,6 +5,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { cn, formatDate, formatDateTime } from "@/lib/utils";
 import type { Employee, EmployeeDocument, SalaryComponent, LeaveBalance } from "@prisma/client";
 import {
   Download,
@@ -23,7 +25,6 @@ import {
   Eye,
   Trash2,
 } from "lucide-react";
-import { formatDate, formatDateTime } from "@/lib/utils";
 import { formatINR, paiseToRupees } from "@/lib/money";
 import { DocumentPreviewDialog } from "@/components/documents/document-preview-dialog";
 
@@ -32,20 +33,28 @@ function InfoRow({
   label,
   value,
   mono,
+  breakAll,
 }: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
   value: React.ReactNode;
   mono?: boolean;
+  breakAll?: boolean;
 }) {
   return (
-    <div className="flex items-start gap-3 rounded-lg border bg-card/50 p-3">
+    <div className="glass-subtle flex items-start gap-3 rounded-xl border p-3.5">
       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500/10 to-violet-500/10 text-indigo-600 dark:text-indigo-400">
         <Icon className="h-4 w-4" />
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-xs font-medium text-muted-foreground">{label}</p>
-        <p className={`mt-0.5 text-sm font-medium ${mono ? "font-mono" : ""}`}>
+        <p
+          className={cn(
+            "mt-0.5 text-sm font-medium",
+            mono && "font-mono",
+            breakAll ? "break-all" : "break-words"
+          )}
+        >
           {value || <span className="text-muted-foreground">—</span>}
         </p>
       </div>
@@ -75,35 +84,35 @@ function OverviewTab({
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Wallet className="h-4 w-4" />
+        <CardHeader className="pb-4">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Wallet className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
             Deductions Breakdown
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-lg border p-3">
-              <p className="text-xs text-muted-foreground">PF (Employee)</p>
-              <p className="text-sm font-semibold">{formatINR(pf.employee)}</p>
+            <div className="glass-subtle space-y-1 rounded-xl border p-3.5">
+              <p className="text-xs font-medium text-muted-foreground">PF (Employee)</p>
+              <p className="text-base font-semibold">{formatINR(pf.employee)}</p>
             </div>
-            <div className="rounded-lg border p-3">
-              <p className="text-xs text-muted-foreground">ESI (Employee)</p>
-              <p className="text-sm font-semibold">{formatINR(esi.employee)}</p>
+            <div className="glass-subtle space-y-1 rounded-xl border p-3.5">
+              <p className="text-xs font-medium text-muted-foreground">ESI (Employee)</p>
+              <p className="text-base font-semibold">{formatINR(esi.employee)}</p>
             </div>
-            <div className="rounded-lg border p-3">
-              <p className="text-xs text-muted-foreground">Professional Tax</p>
-              <p className="text-sm font-semibold">{formatINR(pt)}</p>
+            <div className="glass-subtle space-y-1 rounded-xl border p-3.5">
+              <p className="text-xs font-medium text-muted-foreground">Professional Tax</p>
+              <p className="text-base font-semibold">{formatINR(pt)}</p>
             </div>
-            <div className="rounded-lg border p-3">
-              <p className="text-xs text-muted-foreground">TDS (Income Tax)</p>
-              <p className="text-sm font-semibold">{formatINR(tds)}</p>
+            <div className="glass-subtle space-y-1 rounded-xl border p-3.5">
+              <p className="text-xs font-medium text-muted-foreground">TDS (Income Tax)</p>
+              <p className="text-base font-semibold">{formatINR(tds)}</p>
             </div>
           </div>
           {customDeductions > 0 && (
-            <div className="mt-3 rounded-lg border p-3">
-              <p className="text-xs text-muted-foreground">Other Deductions</p>
-              <p className="text-sm font-semibold">{formatINR(customDeductions)}</p>
+            <div className="glass-subtle mt-3 space-y-1 rounded-xl border p-3.5">
+              <p className="text-xs font-medium text-muted-foreground">Other Deductions</p>
+              <p className="text-base font-semibold">{formatINR(customDeductions)}</p>
             </div>
           )}
         </CardContent>
@@ -111,14 +120,16 @@ function OverviewTab({
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <CardContent className="p-6">
-            <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold">
-              <User className="h-4 w-4 text-indigo-600" />
+          <CardHeader className="pb-4">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <User className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
               Personal Information
-            </h3>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
             <div className="grid gap-3 sm:grid-cols-2">
               <InfoRow icon={Hash} label="Employee Code" value={employee.employeeCode} mono />
-              <InfoRow icon={Mail} label="Email" value={employee.email} />
+              <InfoRow icon={Mail} label="Email" value={employee.email} breakAll />
               <InfoRow icon={Phone} label="Phone" value={employee.phone} />
               <InfoRow icon={Calendar} label="Date of Joining" value={formatDate(employee.dateOfJoining)} />
               <InfoRow
@@ -136,11 +147,13 @@ function OverviewTab({
         </Card>
 
         <Card>
-          <CardContent className="p-6">
-            <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold">
-              <Landmark className="h-4 w-4 text-indigo-600" />
+          <CardHeader className="pb-4">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Landmark className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
               Bank Details
-            </h3>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
             <div className="grid gap-3 sm:grid-cols-2">
               <InfoRow icon={Landmark} label="Bank Name" value={employee.bankName} />
               <InfoRow icon={CreditCard} label="Account Number" value={employee.bankAccountNo} mono />
@@ -153,43 +166,41 @@ function OverviewTab({
         </Card>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Wallet className="h-4 w-4" />
+      <Card className="overflow-hidden">
+        <CardHeader className="pb-4">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Wallet className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
             Salary Components
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           {employee.salaryComponents.length === 0 ? (
-            <p className="p-6 text-sm text-muted-foreground">No salary components configured.</p>
+            <p className="px-6 pb-6 text-sm text-muted-foreground">No salary components configured.</p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b bg-muted/50 text-left">
-                    <th className="p-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Component</th>
-                    <th className="p-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Type</th>
-                    <th className="p-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">Monthly (₹)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {employee.salaryComponents.map((c) => (
-                    <tr key={c.id} className="border-b last:border-0">
-                      <td className="p-3 font-medium">{c.name}</td>
-                      <td className="p-3">
-                        <Badge variant={c.type === "EARNING" ? "success" : "destructive"}>
-                          {c.type}
-                        </Badge>
-                      </td>
-                      <td className="p-3 text-right font-medium">
-                        ₹{paiseToRupees(c.amountPaise).toLocaleString("en-IN")}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="px-6">Component</TableHead>
+                  <TableHead className="px-6">Type</TableHead>
+                  <TableHead className="px-6 text-right">Monthly (₹)</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {employee.salaryComponents.map((c) => (
+                  <TableRow key={c.id}>
+                    <TableCell className="px-6 font-medium">{c.name}</TableCell>
+                    <TableCell className="px-6">
+                      <Badge variant={c.type === "EARNING" ? "success" : "destructive"}>
+                        {c.type}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="px-6 text-right font-medium tabular-nums">
+                      ₹{paiseToRupees(c.amountPaise).toLocaleString("en-IN")}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           )}
         </CardContent>
       </Card>
@@ -268,11 +279,11 @@ function DocumentsTab({
                </p>
              </div>
            ) : (
-             <div className="divide-y">
+             <div className="divide-y divide-border/70">
                {documents.map((doc) => (
-                 <div key={doc.id} className="flex items-center justify-between gap-4 p-4">
-                    <div className="flex min-w-0 flex-1 items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500/10 to-violet-500/10 text-indigo-600 dark:text-indigo-400">
+                 <div key={doc.id} className="flex flex-col justify-between gap-4 px-6 py-4 sm:flex-row sm:items-center">
+                    <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500/10 to-violet-500/10 text-indigo-600 dark:text-indigo-400">
                         <FileText className="h-5 w-5" />
                       </div>
                       <div className="min-w-0">
@@ -288,7 +299,7 @@ function DocumentsTab({
                        </p>
                      </div>
                    </div>
-                   <div className="flex items-center gap-2 shrink-0">
+                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                      <Button
                        size="sm"
                        variant="ghost"
@@ -362,22 +373,22 @@ function LeaveTab({
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-3">
           {leaveBalances.map((b) => {
             const available = b.entitled + b.carriedOver - b.used;
             const total = b.entitled + b.carriedOver;
             const pct = total > 0 ? Math.min(100, Math.round((b.used / total) * 100)) : 0;
             return (
-              <div key={b.id} className="rounded-lg border p-4">
+              <div key={b.id} className="glass-subtle rounded-xl border p-4">
                 <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{b.leaveType}</p>
                 <p className="mt-1 text-2xl font-bold">{available}<span className="text-sm font-normal text-muted-foreground">d</span></p>
-                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-900/10 dark:bg-white/10">
                   <div
                     className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
-                <p className="mt-1 text-[11px] text-muted-foreground">
+                <p className="mt-1.5 text-[11px] text-muted-foreground">
                   {b.used} used of {total} days
                 </p>
               </div>
@@ -421,7 +432,7 @@ export function EmployeeTabs({
         )}
         <TabsTrigger value="leave">Leave Balances</TabsTrigger>
       </TabsList>
-      <TabsContent value="overview">
+      <TabsContent value="overview" className="mt-5">
         <OverviewTab
           employee={employee}
           customDeductions={customDeductions}
@@ -431,10 +442,10 @@ export function EmployeeTabs({
           tds={tds}
         />
       </TabsContent>
-      <TabsContent value="documents">
+      <TabsContent value="documents" className="mt-5">
         <DocumentsTab documents={employee.documents} userRole={userRole} />
       </TabsContent>
-      <TabsContent value="leave">
+      <TabsContent value="leave" className="mt-5">
         <LeaveTab leaveBalances={employee.leaveBalances} />
       </TabsContent>
     </Tabs>

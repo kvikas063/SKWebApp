@@ -14,6 +14,7 @@ export type MyLeaveRequestRow = {
   endDate: string | Date;
   days: number;
   status: string;
+  reviewNote?: string | null;
 };
 
 const statusVariants: Record<string, "success" | "destructive" | "warning" | "secondary"> = {
@@ -66,12 +67,17 @@ export function MyLeaveRequestList({
         {requests.map((req) => {
           const StatusIcon = statusIcons[req.status] ?? Clock;
           return (
-            <div key={req.id} className="flex items-center justify-between rounded-lg border p-3">
+            <div key={req.id} className="glass-subtle flex items-center justify-between gap-4 rounded-xl border p-4">
               <div>
                 <p className="font-medium">{req.leaveType} — {req.days} day(s)</p>
                 <p className="text-xs text-muted-foreground">
                   {formatDate(req.startDate)} – {formatDate(req.endDate)}
                 </p>
+                {req.reviewNote && (
+                  <p className="mt-1 text-xs italic text-muted-foreground">
+                    Reviewer note: {req.reviewNote}
+                  </p>
+                )}
               </div>
               <Badge variant={statusVariants[req.status]}>
                 <StatusIcon className="mr-1 h-3 w-3" />

@@ -14,7 +14,7 @@ export default async function MyPayslipsPage() {
     return (
       <div className="space-y-6">
         <PageHeader title="My Payslips" icon={Banknote} />
-        <div className="rounded-lg border bg-card p-16 text-center text-muted-foreground">
+        <div className="glass rounded-2xl border p-16 text-center text-muted-foreground">
           No employee profile linked to your account.
         </div>
       </div>

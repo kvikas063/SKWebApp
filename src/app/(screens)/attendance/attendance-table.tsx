@@ -85,11 +85,11 @@ export function AttendanceTable({
 
   return (
     <>
-      <div className="flex flex-col gap-2 border-b p-3 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-2 border-b px-6 py-3 sm:flex-row sm:items-center">
         <select
           value={status}
           onChange={(e) => navigate({ status: e.target.value === "ALL" ? null : e.target.value })}
-          className="h-9 rounded-md border border-input bg-background px-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          className="glass-input h-9 rounded-xl border px-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-ring"
         >
           <option value="ALL">All statuses ({totalAll})</option>
           {statusCounts.map((s) => (

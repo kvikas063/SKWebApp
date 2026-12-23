@@ -44,7 +44,7 @@ export function PayrollActions({ year }: { year: number; month: number }) {
       {showMonth && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setShowMonth(false)} />
-          <div className="absolute right-0 z-50 mt-2 w-80 rounded-xl border bg-card p-3 shadow-2xl">
+          <div className="glass-strong absolute right-0 z-50 mt-2 w-80 rounded-2xl border p-3 shadow-2xl">
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Select month
             </p>

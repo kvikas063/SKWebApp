@@ -32,7 +32,7 @@ export function ProjectCard({ project }: { project: ProjectSummaryRow }) {
 
   return (
     <Link href={`/projects/${project.id}`} className="group block">
-      <div className="relative overflow-hidden rounded-md border bg-card p-5 shadow-sm transition-all duration-200 ease-out  hover:border-accent">
+      <div className="glass relative overflow-hidden rounded-2xl border p-5 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-indigo-400/60 hover:shadow-xl dark:hover:border-indigo-400/40">
         <div className="flex items-start justify-between">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -96,7 +96,7 @@ export function ProjectCard({ project }: { project: ProjectSummaryRow }) {
         </div>
 
 {Number(project.budgetPaise ?? 0) > 0 && (
-             <div className="mt-3 flex items-center justify-between rounded-md bg-muted/60 px-3 py-2">
+             <div className="glass-subtle mt-3 flex items-center justify-between rounded-xl border px-3 py-2">
                <span className="text-xs text-muted-foreground">Budget</span>
                <span className="text-xs font-bold">{formatINRCompact(project.budgetPaise ?? 0)}</span>
              </div>

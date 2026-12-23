@@ -66,7 +66,7 @@ function PasswordInput({
 }
 
 function passwordStrength(pw: string) {
-  if (!pw) return { score: 0, label: "—", color: "bg-slate-200" };
+  if (!pw) return { score: 0, label: "—", color: "bg-slate-200 dark:bg-slate-700" };
   let score = 0;
   if (pw.length >= 8) score++;
   if (pw.length >= 12) score++;

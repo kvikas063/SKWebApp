@@ -141,7 +141,7 @@ export function FilePreviewDialog({
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto bg-muted p-6">
+          <div className="flex-1 overflow-y-auto bg-slate-900/5 p-6 dark:bg-black/20">
             {loading ? (
               <div className="flex h-64 flex-col items-center justify-center gap-2 text-muted-foreground">
                 <Loader2 className="h-6 w-6 animate-spin" />
@@ -156,7 +156,7 @@ export function FilePreviewDialog({
             )}
           </div>
 
-          <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border bg-card px-6 py-3 text-xs text-muted-foreground">
+          <div className="glass-subtle flex shrink-0 items-center justify-between gap-3 border-t px-6 py-3 text-xs text-muted-foreground">
             <div>
               {data && data.rows.length > 0 ? (
                 <>
@@ -184,7 +184,7 @@ function PreviewContent({ data, emptyText }: { data: PreviewData; emptyText: str
       {data.summary && data.summary.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {data.summary.map((s) => (
-            <div key={s.label} className="rounded-lg border border-border bg-card px-4 py-3 shadow-sm">
+            <div key={s.label} className="glass-subtle rounded-xl border px-4 py-3">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{s.label}</p>
               <p className="mt-0.5 text-base font-semibold text-foreground">{s.value}</p>
             </div>
@@ -198,7 +198,7 @@ function PreviewContent({ data, emptyText }: { data: PreviewData; emptyText: str
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+      <div className="glass overflow-hidden rounded-xl border">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>

@@ -172,7 +172,7 @@ export function EditEmployeeForm({ employee }: { employee: Employee }) {
                   id="employeeType"
                   name="employeeType"
                   defaultValue={employee.employeeType}
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="glass-input flex h-10 w-full rounded-xl border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   required
                 >
                   <option value="REGULAR">Regular</option>
@@ -187,7 +187,7 @@ export function EditEmployeeForm({ employee }: { employee: Employee }) {
                   id="taxRegime"
                   name="taxRegime"
                   defaultValue={employee.taxRegime}
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="glass-input flex h-10 w-full rounded-xl border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   required
                 >
                   <option value="NEW">New Regime</option>

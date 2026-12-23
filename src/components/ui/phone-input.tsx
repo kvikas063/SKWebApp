@@ -70,8 +70,8 @@ export function PhoneInput({
   }
 
   return (
-    <div className={cn("flex w-full items-stretch overflow-hidden rounded-md border border-input bg-background focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2", className)}>
-      <div className="flex items-center border-r border-input bg-muted/40 pr-1">
+    <div className={cn("glass-input flex w-full items-stretch overflow-hidden rounded-xl border focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2", className)}>
+      <div className="flex items-center border-r border-input bg-white/30 pr-1 dark:bg-white/5">
         <select
           aria-label="Country code"
           value={value.countryCode}
@@ -100,7 +100,7 @@ export function PhoneInput({
             const digitsOnly = e.target.value.replace(/\D/g, "").slice(0, 10);
             update({ number: digitsOnly });
           }}
-          className="h-10 w-full flex-1 bg-background pl-8 pr-3 text-sm outline-none placeholder:text-slate-300 dark:placeholder:text-slate-600"
+          className="h-10 w-full flex-1 bg-transparent pl-8 pr-3 text-sm outline-none placeholder:text-slate-300 dark:placeholder:text-slate-600"
         />
       </div>
       <input

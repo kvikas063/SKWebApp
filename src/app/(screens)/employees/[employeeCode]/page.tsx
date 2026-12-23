@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -21,6 +21,9 @@ import {
   Users,
   Edit,
   ArrowLeft,
+  Mail,
+  CheckCircle2,
+  XCircle,
 } from "lucide-react";
 
 function getInitials(name: string) {
@@ -32,13 +35,6 @@ function getInitials(name: string) {
     .join("")
     .toUpperCase();
 }
-
-const typeColors: Record<string, "default" | "secondary" | "warning" | "success"> = {
-  REGULAR: "default",
-  PART_TIME: "secondary",
-  PROBATION: "warning",
-  CONTRACTUAL: "success",
-};
 
 export default async function EmployeeDetailPage({
   params,
@@ -86,65 +82,89 @@ export default async function EmployeeDetailPage({
 
   return (
     <div className="space-y-6">
+      <Link
+        href="/org-chart/list?tab=employees"
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        Back to Employees
+      </Link>
+
       <PageHeader
         title={fullName}
         description={`Employee Code: ${employee.employeeCode}`}
         icon={Users}
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button asChild variant="outline" size="default" className="min-w-[120px]">
-              <Link href="/org-chart/list?tab=employees">
-                <ArrowLeft className="h-4 w-4" />
-                Back
-              </Link>
-            </Button>
-            {user.role === "ADMIN" ? (
-              <>
-                <Button asChild variant="default" size="default" className="min-w-[120px]">
-                  <Link href={`/employees/${employeeCode}/edit`}>
-                    <Edit className="h-4 w-4" />
-                    Edit
-                  </Link>
-                </Button>
-                <DeleteEmployeeButton employeeId={employee.id} employeeName={fullName} />
-              </>
-            ) : null}
-          </div>
+          user.role === "ADMIN" ? (
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Button asChild variant="default" size="default" className="min-w-[110px]">
+                <Link href={`/employees/${employeeCode}/edit`}>
+                  <Edit className="h-4 w-4" />
+                  Edit
+                </Link>
+              </Button>
+              <DeleteEmployeeButton employeeId={employee.id} employeeName={fullName} />
+            </div>
+          ) : null
         }
       />
 
-      <Card className="overflow-hidden">
-        <div className="relative h-24 bg-gradient-to-br from-indigo-500 via-violet-500 to-purple-600">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.25),transparent)]" />
-        </div>
-        <CardContent className="relative px-6 pb-6">
-          <div className="-mt-14 flex flex-col items-start gap-2 sm:flex-row sm:items-center">
-            <Avatar className="h-20 w-20 border-4 border-card shadow-lg">
-              <AvatarFallback className="bg-gradient-to-br from-indigo-500 to-violet-600 text-2xl font-bold text-white">
+      <Card className="relative overflow-hidden border-0 bg-gradient-to-br from-indigo-500 via-violet-500 to-purple-600 text-white shadow-xl shadow-indigo-500/20">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.25),transparent_60%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(0,0,0,0.15),transparent_60%)]" />
+        <CardContent className="relative flex flex-col items-start gap-5 px-6 py-6 sm:flex-row sm:items-center sm:gap-6 sm:px-8 sm:py-7">
+          <Avatar className="h-20 w-20 shrink-0 border-4 border-white/30 shadow-xl ring-2 ring-white/20 sm:h-24 sm:w-24">
+            {employee.profilePhoto ? (
+              <Image
+                src={employee.profilePhoto}
+                alt={fullName}
+                width={96}
+                height={96}
+                className="h-full w-full object-cover"
+                unoptimized
+              />
+            ) : (
+              <AvatarFallback className="bg-gradient-to-br from-white/20 to-white/5 text-2xl font-bold text-white backdrop-blur-sm sm:text-3xl">
                 {getInitials(fullName)}
               </AvatarFallback>
-            </Avatar>
-            <div className="space-y-3 pb-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant={typeColors[employee.employeeType] ?? "secondary"}>
-                  {employee.employeeType.replace("_", " ")}
-                </Badge>
-                <Badge variant="outline">
-                  <Briefcase className="mr-1 h-3 w-3" />
-                  {employee.designation ?? "—"}
-                </Badge>
-                {employee.department && (
-                  <Badge variant="outline">
-                    <Building2 className="mr-1 h-3 w-3" />
-                    {employee.department}
-                  </Badge>
-                )}
-                {employee.isActive ? (
-                  <Badge variant="success">Active</Badge>
-                ) : (
-                  <Badge variant="destructive">Inactive</Badge>
-                )}
-              </div>
+            )}
+          </Avatar>
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">{fullName}</h2>
+              <span className="inline-flex items-center rounded-full bg-white/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-white ring-1 ring-white/25 backdrop-blur-sm">
+                {employee.employeeCode}
+              </span>
+            </div>
+            <p className="flex items-center gap-1.5 truncate text-sm text-white/85">
+              <Mail className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{employee.email}</span>
+            </p>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <span className="inline-flex items-center rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold text-white ring-1 ring-white/30 backdrop-blur-sm">
+                {employee.employeeType.replace("_", " ")}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full border border-white/30 bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-white backdrop-blur-sm">
+                <Briefcase className="h-3 w-3" />
+                {employee.designation ?? "—"}
+              </span>
+              {employee.department && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-white/30 bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-white backdrop-blur-sm">
+                  <Building2 className="h-3 w-3" />
+                  {employee.department}
+                </span>
+              )}
+              {employee.isActive ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/25 px-2.5 py-0.5 text-xs font-semibold text-white ring-1 ring-emerald-200/40 backdrop-blur-sm">
+                  <CheckCircle2 className="h-3 w-3" />
+                  Active
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-full bg-rose-400/30 px-2.5 py-0.5 text-xs font-semibold text-white ring-1 ring-rose-200/40 backdrop-blur-sm">
+                  <XCircle className="h-3 w-3" />
+                  Inactive
+                </span>
+              )}
             </div>
           </div>
         </CardContent>

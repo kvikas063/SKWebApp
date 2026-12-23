@@ -31,8 +31,8 @@ export function ProjectFilter() {
             className={cn(
               "inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-medium transition-all duration-200 ease-out",
               active
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "bg-card border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+                ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/25"
+                : "glass-subtle border text-muted-foreground hover:bg-white/70 hover:text-foreground dark:hover:bg-white/15"
             )}
           >
             {f.label}

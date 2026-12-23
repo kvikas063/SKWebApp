@@ -16,7 +16,7 @@ const TabsList = React.forwardRef<
       // `w-fit` hugs the triggers on a wide screen; `max-w-full` clamps the bar
       // to the available width on a narrow one, where `overflow-x-auto` turns
       // the remainder into a sideways scroll instead of an off-screen overflow.
-      "flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-2xl border bg-muted/50 p-1.5 text-muted-foreground",
+      "glass-subtle flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-2xl border p-1.5 text-muted-foreground",
       // Five triggers are wider than a phone, so the bar scrolls sideways
       // instead of running off the edge. The scrollbar is hidden and a
       // partially visible trailing tab is the affordance that it scrolls.
@@ -38,7 +38,7 @@ const TabsTrigger = React.forwardRef<
       "group inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-medium transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50",
       // Scoped to the inactive state so the hover wash cannot fight the active
       // gradient when a selected tab is hovered.
-      "data-[state=inactive]:hover:bg-background data-[state=inactive]:hover:text-foreground",
+      "data-[state=inactive]:hover:bg-white/55 data-[state=inactive]:hover:text-foreground dark:data-[state=inactive]:hover:bg-white/10",
       // The active pill reuses the indigo-to-violet gradient the app's buttons,
       // stat cards and avatars already use, so the bar reads as part of the
       // same design language rather than a stock grey pill.

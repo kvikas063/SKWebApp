@@ -54,7 +54,7 @@ export function PayslipCompareButton({ slips }: { slips: Slip[] }) {
               <div>
                 <label className="text-sm font-medium mb-1 block">Month A</label>
                 <div className="relative">
-                  <select value={a} onChange={(e) => setA(e.target.value)} className="w-full appearance-none rounded-md border border-input bg-background px-3 py-2 pr-10 text-sm">
+                  <select value={a} onChange={(e) => setA(e.target.value)} className="glass-input w-full appearance-none rounded-xl border px-3 py-2 pr-10 text-sm">
                     <option value="">Select...</option>
                     {finalized.map((s) => <option key={s.id} value={s.id}>{label(s)}</option>)}
                   </select>
@@ -64,7 +64,7 @@ export function PayslipCompareButton({ slips }: { slips: Slip[] }) {
               <div>
                 <label className="text-sm font-medium mb-1 block">Month B</label>
                 <div className="relative">
-                  <select value={b} onChange={(e) => setB(e.target.value)} className="w-full appearance-none rounded-md border border-input bg-background px-3 py-2 pr-10 text-sm">
+                  <select value={b} onChange={(e) => setB(e.target.value)} className="glass-input w-full appearance-none rounded-xl border px-3 py-2 pr-10 text-sm">
                     <option value="">Select...</option>
                     {finalized.map((s) => <option key={s.id} value={s.id}>{label(s)}</option>)}
                   </select>
@@ -78,7 +78,7 @@ export function PayslipCompareButton({ slips }: { slips: Slip[] }) {
             </Button>
 
             {compared && (
-              <div className="rounded-lg border bg-card overflow-hidden">
+              <div className="glass rounded-xl border overflow-hidden">
                 <table className="w-full text-sm">
                   <thead className="bg-muted/50">
                     <tr>

@@ -24,7 +24,7 @@ export default function PayRunDetailLoading() {
       {/* Stat cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="space-y-3 rounded-xl border bg-card p-4">
+          <div key={i} className="glass space-y-3 rounded-2xl border p-4">
             <Skeleton className="h-4 w-28" />
             <Skeleton className="h-7 w-24" />
           </div>
@@ -34,7 +34,7 @@ export default function PayRunDetailLoading() {
       {/* Earnings / deductions breakdown */}
       <div className="grid gap-6 lg:grid-cols-2">
         {Array.from({ length: 2 }).map((_, i) => (
-          <div key={i} className="space-y-4 rounded-xl border bg-card p-6">
+          <div key={i} className="glass space-y-4 rounded-2xl border p-6">
             <Skeleton className="h-5 w-44" />
             <div className="space-y-4">
               {Array.from({ length: 4 }).map((_, j) => (
@@ -52,7 +52,7 @@ export default function PayRunDetailLoading() {
       </div>
 
       {/* Payslips table */}
-      <div className="space-y-4 rounded-xl border bg-card">
+      <div className="glass space-y-4 rounded-2xl border">
         <div className="border-b p-6">
           <Skeleton className="h-5 w-48" />
         </div>
