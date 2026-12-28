@@ -17,7 +17,6 @@ import {
   AlertCircle,
   Loader2,
   KeyRound,
-  ArrowRight,
   ArrowLeft,
 } from "lucide-react";
 

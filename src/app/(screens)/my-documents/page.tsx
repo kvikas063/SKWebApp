@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireAuth } from "@/lib/rbac";
@@ -32,13 +33,15 @@ export default async function MyDocumentsPage({ searchParams }: { searchParams: 
         actions={<UploadDocumentButton />}
       />
 
-      <DocumentsList
-        documents={documents}
-        total={total}
-        page={page}
-        pageSize={limit}
-        totalPages={totalPages}
-      />
+      <Suspense fallback={null}>
+        <DocumentsList
+          documents={documents}
+          total={total}
+          page={page}
+          pageSize={limit}
+          totalPages={totalPages}
+        />
+      </Suspense>
     </div>
   );
 }

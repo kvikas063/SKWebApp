@@ -3,10 +3,12 @@ import { NextResponse } from "next/server";
 const publicPaths = ["/login", "/api/auth", "/privacy", "/terms", "/support"];
 
 export function proxy(req: Request) {
-  const { protocol, pathname } = new URL(req.url);
+  const { protocol, pathname, hostname } = new URL(req.url);
+  const isLocalHost =
+    hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
 
   // Redirect HTTP -> HTTPS in production so cookies are served securely.
-  if (process.env.NODE_ENV === "production" && protocol === "http:") {
+  if (process.env.NODE_ENV === "production" && protocol === "http:" && !isLocalHost) {
     const httpsUrl = new URL(req.url);
     httpsUrl.protocol = "https:";
     return NextResponse.redirect(httpsUrl, 308);

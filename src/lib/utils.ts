@@ -10,6 +10,7 @@ export function formatDate(date: Date | string): string {
     day: "2-digit",
     month: "short",
     year: "numeric",
+    timeZone: "Asia/Kolkata",
   }).format(new Date(date));
 }
 
@@ -20,7 +21,11 @@ export function formatDateTime(date: Date | string): string {
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
-  }).format(new Date(date));
+    hour12: true,
+    timeZone: "Asia/Kolkata",
+  })
+    .format(new Date(date))
+    .replace(/\b(am|pm)\b/i, (m) => m.toUpperCase());
 }
 
 export function getMonthName(month: number): string {
