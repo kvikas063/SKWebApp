@@ -27,7 +27,8 @@ Built as a Next.js 16 full-stack app on PostgreSQL.
 | **Email** | EmailJS (transactional, queued + logged) |
 | **File storage** | Vercel Blob (prod) with local disk fallback (dev) |
 | **PDF** | `@react-pdf/renderer` (payslips, project reports) |
-| **Lint / Test** | ESLint 9 (`eslint-config-next`), Vitest 3 |
+| **Lint / Test** | ESLint 9 (`eslint-config-next`), Vitest 5 |
+| **Excel** | Zero-dependency `.xlsx` reader/writer (`node:zlib`) for bulk employee import |
 
 ---
 
@@ -79,9 +80,11 @@ All other seeded employees (`priya@`, `amit@`, `sneha@`, …) also use `employee
 
 ### Workforce
 - Employee CRUD with bank, PAN/UAN and other statutory fields
+- **Bulk employee import (`.xlsx`)** for Admin and Manager logins — downloadable sample template (`/api/employees/bulk/template`), drag-and-drop preview with row-level validation & duplicate checks, default salary component creation, and manager scoping
 - Salary component management per employee
 - Manager hierarchy + org chart (card, tree, and directory views)
-- Self-service profile view/edit and password change
+- Self-service profile view/edit, profile photo upload (`/api/profile/photo`), and password change
+- Distinct View vs. Edit mode in Company Details settings
 
 ### Attendance
 - Employee punch in/out with status and worked minutes
@@ -91,7 +94,7 @@ All other seeded employees (`priya@`, `amit@`, `sneha@`, …) also use `employee
 ### Leave
 - Leave policies per employee type with carryover rules
 - Yearly balance initialization
-- Employee self-service requests; admin/manager approve–reject workflow
+- Employee self-service requests; admin/manager approve–reject workflow with a required **rejection reason dialog** (`reviewNote` stored, emailed, and shown in notifications and **My Leave**)
 - Company holiday calendar
 
 ### Payroll
@@ -100,7 +103,7 @@ All other seeded employees (`priya@`, `amit@`, `sneha@`, …) also use `employee
 - **ESI** (threshold-based), **PT** (state-wise slabs), **TDS** (old/new regime)
 - Pay-run state machine: `DRAFT → REVIEWING → LOCKED → FINALIZED`, plus cancel/delete
 - Bank payment CSV and PF challan (SFMS) export
-- Printable pay-run summary and per-employee payslip PDFs
+- Printable pay-run summary, per-employee payslip PDFs, and **My Payslips** self-service tools (YoY salary trend chart, month-to-month comparison, Form 16-like YTD tax summary, and cumulative range PDF download)
 - **Rates are data, not code** — all statutory config lives in `StatutoryConfig`
 
 ### Project Management
@@ -126,15 +129,18 @@ A full project module built on its own set of Prisma models and server actions.
 Deleting a project cascades to its milestones, tasks, team members, and reports. Server actions live in `src/lib/actions/projects.ts`; shared shapes live in `src/lib/types/projects.ts`.
 
 ### Platform
+- **Glassmorphism UI template** across authenticated, auth, and public pages with light/dark mode (`next-themes` + Tailwind v4 `@custom-variant dark`), subtle ambient backdrop glows, and a solid-surface notifications popover
+- **Fast navigation & streaming** — `<Link prefetch>` sidebar navigation, slim non-blocking top progress bar, `loading.tsx` route skeletons (`RouteLoadingSkeleton`), `React.cache` session deduplication, and parallelized queries
 - Dashboard with metrics and charts
 - Reports dashboards with CSV/PDF export
 - Announcements
 - Email delivery log with failure retry
 - In-app notifications with fanout
+- Employee document uploads with expiry tracking and preview dialog
 - **Server-side pagination** on the growable lists — attendance, payroll payslips, leave requests, documents, audit log, email logs, and employees — via a shared helper in `src/lib/services/pagination.ts`
 - Compact INR formatting for aggregate cards; exact formatting preserved per person, per document, and in CSV/PDF/print output
 - Append-only audit log of every mutation
-- Docker Compose for local Postgres, Vercel + Procfile for deployment
+- Docker Compose for local Postgres, Vercel configuration for deployment
 
 ---
 
@@ -168,7 +174,6 @@ Full details, including request lifecycles and the payroll money flow, are in **
 SKWebApp-GitRepo/
 ├── docker-compose.yml            # PostgreSQL 16 (local dev)
 ├── vercel.json                   # Build config, cache headers, function limits
-├── Procfile                      # web: npm start (PaaS / self-hosted)
 ├── prisma.config.ts              # Prisma 7 CLI config: DB URL, schema, seed script
 ├── next.config.ts                # Image domains, security headers, optimizePackageImports
 ├── eslint.config.mjs             # ESLint 9 flat config
@@ -189,8 +194,9 @@ SKWebApp-GitRepo/
     │
     ├── app/
     │   ├── layout.tsx            # Root layout (fonts, providers, toaster)
+    │   ├── globals.css           # Tailwind v4 tokens, glassmorphism utilities, print rules
     │   ├── login/ privacy/ terms/ support/   # Public routes
-    │   ├── (screens)/            # Authenticated route group → AppShell
+    │   ├── (screens)/            # Authenticated route group → AppShell + loading.tsx skeletons
     │   │   ├── dashboard/  employees/  org-chart/
     │   │   ├── attendance/  my-attendance/
     │   │   ├── leave/  my-leave/  holidays/
@@ -201,20 +207,22 @@ SKWebApp-GitRepo/
     │   └── api/                  # Route handlers
     │       ├── auth/[...nextauth]/         # NextAuth
     │       ├── employees/                  # Paginated employee list API
+    │       │   └── bulk/ + bulk/template/  # Excel (.xlsx) bulk import & template download
     │       ├── documents/upload/ + [documentId]/
-    │       ├── payslips/[slipId]/pdf/ + preview/
+    │       ├── payslips/[slipId]/pdf/ + preview/ + cumulative/pdf/
+    │       ├── profile/photo/ + photo/[employeeId]/
     │       └── projects/[id]/report-pdf/    # Project report PDF
     │
     ├── components/
-    │   ├── ui/                   # Radix + Tailwind primitives
-    │   ├── layout/               # app-shell, sidebar (nav + theme toggle), footer
+    │   ├── ui/                   # Radix + Tailwind glass primitives, route-loading-skeleton
+    │   ├── layout/               # app-shell, ambient-backdrop, sidebar, notification-bell, footer
     │   ├── dashboard/  documents/  payslip/
-    │   └── auth-provider, theme-provider, page-loading-bar
+    │   └── auth-provider, theme-provider, page-loading-bar, hydration-reporter
     │
     └── lib/
         ├── actions/              # Server Actions (RBAC-guarded, "use server")
         ├── services/             # payroll-engine, pagination, audit, employees,
-        │                         #   email, payroll-exports, PDF renderers
+        │                         #   bulk-employees, xlsx, email, payroll-exports, PDF renderers
         ├── hooks/                # use-toast
         ├── types/                # Shared domain types
         ├── prisma.ts             # Prisma 7 client singleton (PrismaPg adapter)
@@ -274,13 +282,15 @@ All four child relations use `onDelete: Cascade`, so deleting a project removes 
 
 ## Testing
 
-Vitest 3, Node environment. Run with `npm test`; lint with `npm run lint`.
+Vitest 5, Node environment. Run with `npm test`; lint with `npm run lint`.
 
 | Suite | Covers |
 |-------|--------|
 | `lib/services/__tests__/payroll-engine.test.ts` | PF capping, ESI thresholds, PT slabs, pro-rata, full payroll computation |
 | `lib/services/__tests__/pagination.test.ts` | Defaults, clamping, string inputs, offsets, out-of-range page settling |
 | `lib/services/__tests__/employees-query.test.ts` | Employee list filtering, sorting, and paging |
+| `lib/services/__tests__/xlsx.test.ts` | `.xlsx` ZIP/XML round-tripping, shared strings, rich text, sparse columns, Excel serial dates |
+| `lib/services/__tests__/bulk-employees.test.ts` | Header aliases, `DD/MM/YYYY` parsing, duplicate/validation error reporting |
 | `lib/__tests__/money.test.ts` | Paise↔rupee conversion, exact and compact INR formatting |
 
 ---
@@ -288,7 +298,7 @@ Vitest 3, Node environment. Run with `npm test`; lint with `npm run lint`.
 ## Deployment
 
 - **Vercel** (primary) — `vercel.json` configures the build and output directory.
-- **Self-hosted / PaaS** — `Procfile` defines `web: npm start`.
+- **Self-hosted / PaaS** — build and start with `npm run build && npm start`.
 - **Required env vars** — `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`, `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY`, `BLOB_READ_WRITE_TOKEN` (or `UPLOAD_DIR`).
 
 On Vercel the local-disk upload fallback is intentionally disabled: the runtime filesystem is ephemeral and read-only, so document uploads require `BLOB_READ_WRITE_TOKEN`. See [docs/security.md](docs/security.md) for the full hardening checklist.
