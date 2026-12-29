@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
 import { saveFile } from "@/lib/storage";
+import { createEmployeeDocument } from "@/lib/services/employee-documents";
 import type { DocumentType } from "@prisma/client";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -80,17 +80,15 @@ export async function POST(req: NextRequest) {
   try {
     const stored = await saveFile(file, "documents");
 
-    const doc = await prisma.employeeDocument.create({
-      data: {
-        employeeId: session.user.employeeId,
-        type: docType,
-        fileName: file.name,
-        filePath: stored.url,
-        mimeType: file.type || null,
-        fileSize: file.size || null,
-        expiresAt: expiresAt ?? undefined,
-        uploadedBy: session.user.id,
-      },
+    const doc = await createEmployeeDocument({
+      employeeId: session.user.employeeId,
+      type: docType,
+      fileName: file.name,
+      filePath: stored.url,
+      mimeType: file.type || null,
+      fileSize: file.size || null,
+      expiresAt,
+      uploadedBy: session.user.id,
     });
 
     return NextResponse.json(doc, { status: 201 });

@@ -15,7 +15,13 @@ export async function GET(
   const { documentId } = await ctx.params;
   const doc = await prisma.employeeDocument.findUnique({
     where: { id: documentId },
-    include: { employee: { select: { userId: true, companyId: true } } },
+    select: {
+      id: true,
+      filePath: true,
+      fileName: true,
+      mimeType: true,
+      employee: { select: { userId: true, companyId: true } },
+    },
   });
   if (!doc) {
     return NextResponse.json({ error: "Document not found" }, { status: 404 });

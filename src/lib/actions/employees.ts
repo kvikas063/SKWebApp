@@ -8,6 +8,7 @@ import { z } from "zod";
 import { EmployeeType, TaxRegime, UserRole } from "@prisma/client";
 import { rupeesToPaise } from "@/lib/money";
 import { listEmployees } from "@/lib/services/employees";
+import { findEmployeeDocumentsSlice, isMissingColumnError } from "@/lib/services/employee-documents";
 import { revalidatePath } from "next/cache";
 import type { GetEmployeesParams, PaginatedEmployees } from "@/lib/types/employees";
 
@@ -41,16 +42,30 @@ export async function getEmployees(params: GetEmployeesParams = {}): Promise<Pag
 }
 
 export async function getEmployeeByCode(employeeCode: string) {
-  const result = await prisma.employee.findFirst({
-    where: { employeeCode },
-    include: {
-      salaryComponents: { where: { isActive: true }, orderBy: { sortOrder: "asc" } },
-      documents: true,
-      user: { select: { id: true, email: true, role: true } },
-      leaveBalances: { where: { year: new Date().getFullYear() } },
-    },
-  });
-  return result;
+  try {
+    return await prisma.employee.findFirst({
+      where: { employeeCode },
+      include: {
+        salaryComponents: { where: { isActive: true }, orderBy: { sortOrder: "asc" } },
+        documents: true,
+        user: { select: { id: true, email: true, role: true } },
+        leaveBalances: { where: { year: new Date().getFullYear() } },
+      },
+    });
+  } catch (err) {
+    if (!isMissingColumnError(err)) throw err;
+    const employee = await prisma.employee.findFirst({
+      where: { employeeCode },
+      include: {
+        salaryComponents: { where: { isActive: true }, orderBy: { sortOrder: "asc" } },
+        user: { select: { id: true, email: true, role: true } },
+        leaveBalances: { where: { year: new Date().getFullYear() } },
+      },
+    });
+    if (!employee) return null;
+    const documents = await findEmployeeDocumentsSlice(employee.id);
+    return { ...employee, documents };
+  }
 }
 
 export async function createEmployee(data: z.infer<typeof employeeSchema>) {

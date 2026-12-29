@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/rbac";
 import { deleteFile } from "@/lib/storage";
 import { buildPageMeta, resolvePaging, settlePage } from "@/lib/services/pagination";
+import { findEmployeeDocumentsSlice } from "@/lib/services/employee-documents";
 import { revalidatePath } from "next/cache";
 
 async function assertCanReadEmployeeDocuments(employeeId: string) {
@@ -25,13 +26,7 @@ export async function getEmployeeDocumentsPage(
   await assertCanReadEmployeeDocuments(employeeId);
   const paging = resolvePaging(params);
 
-  const findPage = (p: typeof paging) =>
-    prisma.employeeDocument.findMany({
-      where: { employeeId },
-      orderBy: { uploadedAt: "desc" },
-      take: p.take,
-      skip: p.skip,
-    });
+  const findPage = (p: typeof paging) => findEmployeeDocumentsSlice(employeeId, p);
 
   const [data, total] = await Promise.all([
     findPage(paging),
