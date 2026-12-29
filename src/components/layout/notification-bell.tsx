@@ -128,14 +128,15 @@ export function NotificationBell({
         onClick={() => setOpen((v) => !v)}
         aria-label="Notifications"
         className={cn(
-          "relative flex h-10 w-10 items-center justify-center rounded-xl border border-primary/30 bg-primary/15 text-primary shadow-md shadow-indigo-500/30 transition-all duration-200 ease-out hover:bg-primary/25 hover:text-primary hover:shadow-lg hover:shadow-indigo-500/40 hover:-translate-y-px",
-          open && "bg-primary/25 text-primary shadow-lg shadow-indigo-500/40"
+          "group relative inline-flex cursor-pointer items-center justify-center border-0 bg-transparent p-0 shadow-none text-muted-foreground transition-all duration-200 ease-out hover:-translate-y-px hover:text-indigo-600 focus-visible:outline-none dark:hover:text-indigo-300",
+          unread > 0 && "text-indigo-600 dark:text-indigo-300",
+          open && "text-indigo-600 dark:text-indigo-300"
         )}
       >
-        <Bell className="h-4 w-4" />
+        <Bell className="h-5 w-5 drop-shadow-[0_2px_6px_rgba(99,102,241,0.35)] transition-transform duration-200 group-hover:-rotate-12 group-hover:scale-105" />
         {unread > 0 && (
           <span
-            className="absolute -right-1 -top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full px-1 text-[9px] font-bold leading-none text-white shadow ring-2 ring-background"
+            className="absolute -right-1.5 -top-1.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full px-1 text-[9px] font-bold leading-none text-white shadow-sm shadow-rose-500/40 ring-2 ring-background"
             style={{ background: "linear-gradient(135deg, #ef4444 0%, #f43f5e 100%)" }}
           >
             {unread > 9 ? "9+" : unread}
